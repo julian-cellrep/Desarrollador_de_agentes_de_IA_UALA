@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="400" viewBox="0 0 720 400" role="img" aria-labelledby="t d">
+<title id="t">Coseno mide el ángulo; L2 mide la distancia entre las puntas</title><desc id="d">Dos paneles: vectores con la misma dirección y distinta longitud, y vectores con igual longitud y distinta dirección.</desc>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker><marker id="arg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker></defs>
+<rect x="0.5" y="0.5" width="719" height="399" rx="12" fill="#ffffff" stroke="#e5e7eb"/>
+<text x="24" y="32" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="17" fill="#111827" text-anchor="start" font-weight="bold" >Coseno mide el ángulo; L2 mide la distancia entre las puntas</text>
+<rect x="24" y="52" width="330" height="290" rx="8" fill="#f9fafb" stroke="#e5e7eb"/>
+<text x="189" y="76" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="13" fill="#111827" text-anchor="middle" font-weight="bold" >Misma dirección, distinta longitud</text>
+<circle cx="60" cy="310" r="3.5" fill="#374151"/>
+<line x1="60" y1="310" x2="310" y2="110" stroke="#2563eb" stroke-width="3" marker-end="url(#arg)"/>
+<text x="306" y="102" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="15" fill="#2563eb" text-anchor="end" font-weight="bold" >a</text>
+<line x1="60" y1="310" x2="185" y2="210" stroke="#0d9488" stroke-width="3" marker-end="url(#arg)"/>
+<text x="179" y="202" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="15" fill="#0d9488" text-anchor="end" font-weight="bold" >b</text>
+<line x1="198.7" y1="227.2" x2="323.7" y2="127.2" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="6 4"/>
+<line x1="310.0" y1="110.0" x2="323.7" y2="127.2" stroke="#dc2626" stroke-width="1" opacity="0.6"/>
+<line x1="185.0" y1="210.0" x2="198.7" y2="227.2" stroke="#dc2626" stroke-width="1" opacity="0.6"/>
+<text x="338" y="215.17911380774666" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="12" fill="#dc2626" text-anchor="end" font-weight="bold" >‖a − b‖ grande</text>
+<text x="40" y="330" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="13" fill="#111827" text-anchor="start" font-weight="bold" >cos(a, b) = 1  (ángulo 0°)</text>
+<rect x="366" y="52" width="330" height="290" rx="8" fill="#f9fafb" stroke="#e5e7eb"/>
+<text x="531" y="76" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="13" fill="#111827" text-anchor="middle" font-weight="bold" >Igual longitud, distinta dirección</text>
+<circle cx="400" cy="310" r="3.5" fill="#374151"/>
+<line x1="400" y1="310" x2="538.5238319482731" y2="132.69758043848753" stroke="#2563eb" stroke-width="3" marker-end="url(#arg)"/>
+<text x="532.5238319482731" y="124.69758043848753" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="15" fill="#2563eb" text-anchor="end" font-weight="bold" >a</text>
+<line x1="400" y1="310" x2="618.3165384120992" y2="255.56757349007478" stroke="#0d9488" stroke-width="3" marker-end="url(#arg)"/>
+<text x="622.3165384120992" y="247.56757349007478" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="15" fill="#0d9488" text-anchor="start" font-weight="bold" >b</text>
+<path d="M467.9,293.1 A70,70 0 0 0 443.1,254.8" fill="none" stroke="#111827" stroke-width="2"/>
+<text x="470.4483277074156" y="268.2503210587377" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="16" fill="#111827" text-anchor="start" font-weight="bold" >θ</text>
+<line x1="538.5" y1="132.7" x2="618.3" y2="255.6" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="6 4"/>
+<text x="610.3165384120992" y="198.13257696428116" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="12" fill="#dc2626" text-anchor="end" font-weight="bold" >‖a − b‖</text>
+<text x="382" y="330" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="13" fill="#111827" text-anchor="start" font-weight="bold" >cos(a, b) = cos θ  (menor que 1)</text>
+<text x="24" y="368" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="12.5" fill="#374151" text-anchor="start" font-weight="normal" >Con vectores normalizados (longitud 1) los dos criterios dan el mismo ranking:  ‖a − b‖² = 2 − 2·cos(a, b)</text>
+<text x="24" y="388" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal" >Por eso la normalización importa: sin ella, L2 y producto interno también «ven» la longitud de los vectores.</text>
+</svg>

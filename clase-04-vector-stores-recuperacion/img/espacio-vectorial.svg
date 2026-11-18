@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="470" viewBox="0 0 720 470" role="img" aria-labelledby="t d">
+<title id="t">Búsqueda por vecinos cercanos (k = 3)</title><desc id="d">Puntos en un plano que representan chunks agrupados por tema y una consulta en forma de estrella; un círculo naranja marca los tres chunks más cercanos.</desc>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker><marker id="arg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker></defs>
+<rect x="0.5" y="0.5" width="719" height="469" rx="12" fill="#ffffff" stroke="#e5e7eb"/>
+<text x="24" y="32" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="17" fill="#111827" text-anchor="start" font-weight="bold" >Búsqueda por vecinos cercanos (k = 3)</text>
+<text x="24" y="50" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal" >Proyección 2D ilustrativa: cada punto es el embedding de un chunk.</text>
+<rect x="24" y="62" width="672" height="340" rx="8" fill="#f9fafb" stroke="#e5e7eb"/>
+<ellipse cx="205" cy="170" rx="100" ry="62" fill="#2563eb" fill-opacity="0.08" stroke="#2563eb" stroke-opacity="0.35" stroke-dasharray="4 4"/>
+<ellipse cx="505" cy="125" rx="100" ry="58" fill="#7c3aed" fill-opacity="0.08" stroke="#7c3aed" stroke-opacity="0.35" stroke-dasharray="4 4"/>
+<ellipse cx="430" cy="320" rx="105" ry="55" fill="#0d9488" fill-opacity="0.08" stroke="#0d9488" stroke-opacity="0.35" stroke-dasharray="4 4"/>
+<circle cx="262" cy="245" r="172" fill="#f59e0b" fill-opacity="0.07" stroke="#f59e0b" stroke-width="2" stroke-dasharray="7 5"/>
+<line x1="262" y1="245" x2="170" y2="150" stroke="#f59e0b" stroke-width="1.5" opacity="0.85"/>
+<line x1="262" y1="245" x2="232" y2="192" stroke="#f59e0b" stroke-width="1.5" opacity="0.85"/>
+<line x1="262" y1="245" x2="392" y2="342" stroke="#f59e0b" stroke-width="1.5" opacity="0.85"/>
+<circle cx="170" cy="150" r="11" fill="none" stroke="#f59e0b" stroke-width="2.5"/><circle cx="170" cy="150" r="6.5" fill="#2563eb"/>
+<text x="180" y="138" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="12" fill="#374151" text-anchor="start" font-weight="normal" >apis-001</text>
+<circle cx="152" cy="166" r="9" fill="#f59e0b"/><text x="152" y="170.5" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold" >2</text>
+<circle cx="232" cy="192" r="11" fill="none" stroke="#f59e0b" stroke-width="2.5"/><circle cx="232" cy="192" r="6.5" fill="#2563eb"/>
+<text x="242" y="180" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="12" fill="#374151" text-anchor="start" font-weight="normal" >apis-002</text>
+<circle cx="214" cy="208" r="9" fill="#f59e0b"/><text x="214" y="212.5" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold" >1</text>
+<circle cx="470" cy="105" r="6.5" fill="#7c3aed"/>
+<text x="480" y="93" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="12" fill="#374151" text-anchor="start" font-weight="normal" >seguridad-001</text>
+<circle cx="545" cy="142" r="6.5" fill="#7c3aed"/>
+<text x="555" y="130" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="12" fill="#374151" text-anchor="start" font-weight="normal" >seguridad-002</text>
+<circle cx="392" cy="342" r="11" fill="none" stroke="#f59e0b" stroke-width="2.5"/><circle cx="392" cy="342" r="6.5" fill="#0d9488"/>
+<text x="402" y="330" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="12" fill="#374151" text-anchor="start" font-weight="normal" >rag-001</text>
+<circle cx="374" cy="358" r="9" fill="#f59e0b"/><text x="374" y="362.5" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold" >3</text>
+<circle cx="472" cy="300" r="6.5" fill="#0d9488"/>
+<text x="482" y="288" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="12" fill="#374151" text-anchor="start" font-weight="normal" >rag-002</text>
+<polygon points="262.0,232.0 265.2,240.6 274.4,241.0 267.2,246.7 269.6,255.5 262.0,250.5 254.4,255.5 256.8,246.7 249.6,241.0 258.8,240.6" fill="#f59e0b" stroke="#b45309" stroke-width="1"/>
+<text x="242" y="271" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="13" fill="#b45309" text-anchor="end" font-weight="bold" >consulta</text>
+<text x="242" y="287" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="11" fill="#6b7280" text-anchor="end" font-weight="normal" >«¿cómo se controla la temperatura?»</text>
+<circle cx="40" cy="424" r="5.5" fill="#2563eb"/><text x="52" y="428" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="11.5" fill="#374151" text-anchor="start" font-weight="normal" >tema apis</text>
+<circle cx="130" cy="424" r="5.5" fill="#7c3aed"/><text x="142" y="428" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="11.5" fill="#374151" text-anchor="start" font-weight="normal" >tema seguridad</text>
+<circle cx="250" cy="424" r="5.5" fill="#0d9488"/><text x="262" y="428" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="11.5" fill="#374151" text-anchor="start" font-weight="normal" >tema rag</text>
+<circle cx="345" cy="424" r="7" fill="none" stroke="#f59e0b" stroke-width="2.5"/><text x="358" y="428" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="11.5" fill="#374151" text-anchor="start" font-weight="normal" >top-3 devuelto (numerado por cercanía)</text>
+<text x="24" y="455" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal" >Un índice vectorial evita medir la distancia contra todos los puntos para encontrar este círculo.</text>
+</svg>

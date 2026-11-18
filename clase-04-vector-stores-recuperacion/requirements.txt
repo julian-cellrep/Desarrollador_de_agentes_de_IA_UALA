@@ -1,0 +1,9 @@
+boto3
+python-dotenv
+numpy
+# Versiones fijadas: los comportamientos que se enseñan están comprobados con estas versiones
+chromadb==1.5.9
+faiss-cpu==1.16.0
+
+# Opcional: solo si corrés la sección 8 (embeddings locales)
+ollama
