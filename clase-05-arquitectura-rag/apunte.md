@@ -128,6 +128,8 @@ Lo que se recupera viene de documentos, y un documento puede contener texto escr
 
 Delimitar la evidencia y decirle al modelo que es *datos* es una primera defensa, **no una garantía**: los mismos autores advierten que no hay mitigaciones efectivas completas. La seguridad se trabaja a fondo en la Clase 8.
 
+Con modelos fuertes, la diferencia puede ser sutil: en el notebook, Claude Sonnet 4.6 ignora la inyección y detecta la contradicción incluso con `rag_v1`. Pero esa robustez **depende del modelo, no del sistema**: si cambiás de modelo, puede perderse. Delimitar la vuelve explícita.
+
 > **▶ Práctica** — notebook, sección 2: comparar `rag_v1` con la versión de prompt delimitado agregando a la evidencia un chunk falso que contradiga a otro (por ejemplo, "la temperatura se configura en `generationConfig`"). ¿Cuál de las dos versiones resiste mejor?
 
 ---
@@ -226,7 +228,7 @@ El código extrae todos los `[n]` de la respuesta y comprueba que cada uno corre
 
 Algunos modelos pueden devolver citas como parte estructurada de la respuesta: qué tramo del texto generado se apoya en qué tramo de qué documento. En la **Converse API de Bedrock** (la que usa el curso) se activan documento por documento. Según la documentación de AWS:
 
-- **Pedido**: cada documento va en un bloque `document` con `"citations": {"enabled": True}`. El formato tiene que ser `txt` o `pdf`, el contenido se pasa en `bytes` (no desde S3), y el documento tiene que ir acompañado de un bloque de texto con la pregunta.
+- **Pedido**: cada documento va en un bloque `document` con `"citations": {"enabled": True}`. El formato tiene que ser `txt` o `pdf`, no se puede usar un documento desde S3, y el documento tiene que ir acompañado de un bloque de texto con la pregunta. Para texto, pasalo en `source.text`: en nuestra prueba, pasarlo en `bytes` con formato `txt` falló, porque Bedrock lo interpretó como un PDF.
 - **Respuesta**: las partes citadas llegan en bloques `citationsContent`, con `content` (el texto generado) y `citations`. Cada cita trae `title`, `sourceContent` (el texto citado) y una `location` que, para documentos de texto, es `documentChar` con `documentIndex`, `start` y `end`.
 
 ![Un documento con un tramo resaltado, la respuesta del modelo con la parte citada y los campos de la cita](img/cita-nativa.svg)
@@ -240,7 +242,7 @@ respuesta = bedrock.converse(
         {"document": {
             "name": "guia-apis",
             "format": "txt",
-            "source": {"bytes": texto_del_documento.encode("utf-8")},
+            "source": {"text": texto_del_documento},
             "citations": {"enabled": True},
         }},
         {"text": "¿Dónde se configura la temperatura?"},
@@ -257,7 +259,7 @@ for bloque in respuesta["output"]["message"]["content"]:
         print(bloque["text"])
 ```
 
-> **Estado de verificación.** Los nombres de los campos salen de la referencia de la API de Bedrock. El código de arriba todavía **no se probó** contra el modelo del curso, y la documentación consultada no lista qué modelos soportan citas en Converse. En la API de Anthropic, además, no se pueden mezclar en un mismo pedido documentos con y sin citas, y las citas son incompatibles con las salidas estructuradas; no está confirmado si esas restricciones son iguales en Converse.
+> **Estado de verificación.** Probado con Claude Sonnet 4.6 en Bedrock (región us-east-1): la respuesta trae `citationsContent` con la estructura descripta. La documentación consultada no lista qué otros modelos soportan citas en Converse. En la API de Anthropic, además, no se pueden mezclar en un mismo pedido documentos con y sin citas, y las citas son incompatibles con las salidas estructuradas; no está confirmado si esas restricciones son iguales en Converse.
 
 Las citas nativas cambian quién garantiza la trazabilidad: ya no depende de que el modelo escriba bien `[n]`, sino de la API. Aun así, una cita nativa dice *de dónde* salió el texto, no que la afirmación sea correcta. Gao et al. (2023), con el benchmark ALCE, encontraron que los sistemas tienen mucho margen de mejora en la calidad de las citas, y que la calidad de la recuperación es un cuello de botella.
 
@@ -355,6 +357,8 @@ flowchart TD
 
 El registro de la sección 6 responde las tres primeras preguntas sin adivinar: si el chunk no está entre los recuperados, es recuperación; si está entre los recuperados pero no entre los usados, es contexto; si entró al contexto y la respuesta igual está mal, es generación.
 
+A veces el diagnóstico dice que la recuperación **funcionó**: en el notebook, una consulta coloquial que parecía un problema de vocabulario trae el chunk correcto. Y a veces encuentra fallas inesperadas: otra consulta trae el chunk correcto en primer lugar, pero apenas por debajo del umbral, así que nunca entra al contexto. Diagnosticar evita arreglar lo que no está roto.
+
 ### 9.1 Los siete puntos de falla
 
 Barnett et al. (2024) analizaron tres sistemas RAG reales (en investigación, educación y biomedicina) y catalogaron siete puntos de falla:
@@ -401,6 +405,8 @@ flowchart LR
 ### 10.1 Query rewriting
 
 Antes de buscar, el modelo reformula la pregunta con el vocabulario del corpus: "¿cómo evito que alguien le mienta al chatbot?" pasa a "inyección de prompts". Es el patrón *Rewrite-Retrieve-Read* (Ma et al., 2023). Cuesta una llamada extra al modelo por pregunta, así que conviene decidir si se aplica siempre o solo cuando la búsqueda directa falla.
+
+Y **no siempre ayuda**: en el notebook hay un caso en que la reescritura agrega términos que no están en el corpus y el primer resultado sigue siendo incorrecto. Como toda mejora, se mide.
 
 Una alternativa es **HyDE** (Gao et al., 2023): en lugar de reescribir la pregunta, el modelo redacta una respuesta hipotética y se busca por similitud con ese borrador, que suele parecerse más a los documentos que la pregunta original.
 
@@ -592,7 +598,7 @@ Cada entrada indica cómo se revisó:
 [CitationsContentBlock](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_CitationsContentBlock.html) · [Citation](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Citation.html) · [DocumentBlock](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_DocumentBlock.html) · Revisión: leída
 
 - **Qué dice:** los nombres de los campos del pedido y de la respuesta, y las restricciones: formato `txt` o `pdf`, sin documentos desde S3, con un bloque de texto acompañando.
-- **Por qué importa:** es la API que usa el curso. El código de la sección 5.3 sale de acá, aunque todavía no se probó.
+- **Por qué importa:** es la API que usa el curso. El código de la sección 5.3 sale de acá y se probó con Claude Sonnet 4.6; para texto hay que usar `source.text` (en `bytes`, falló).
 - **Dónde aparece:** sección 5.3.
 
 #### Gao, Yen, Yu y Chen — *Enabling Large Language Models to Generate Text with Citations* (ALCE, EMNLP 2023)

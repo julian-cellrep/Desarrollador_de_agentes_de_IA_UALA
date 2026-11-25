@@ -119,7 +119,7 @@ Esta es la confusión más común de la clase. **ChromaDB devuelve distancias**,
 
 Según la versión de `chromadb`, se indica con `configuration={"hnsw": {"space": "cosine"}}` (API nueva) o `metadata={"hnsw:space": "cosine"}` (API anterior). Consultá la documentación de la versión que tengas instalada.
 
-La recomendación práctica: **creá la colección con espacio `cosine`**, como hace el notebook. Así la distancia es `1 − similitud coseno` y la conversión es directa: `similitud = 1 − distancia`. (Con espacio `ip`, Chroma devuelve `1 − a·b`. Con L2 al cuadrado, la relación de arriba da `similitud = 1 − distancia / 2`, pero solo si los vectores están normalizados.)
+La recomendación práctica: **creá la colección con espacio `cosine`**, como hace el notebook. Así la distancia es `1 − similitud coseno` y la conversión es directa: `similitud = 1 − distancia`. (Con espacio `ip`, Chroma devuelve `1 − a·b`. Con L2 al cuadrado, la relación de arriba da `similitud = 1 − distancia / 2`, pero solo si los vectores están normalizados.) Cohere Embed v4, el modelo del curso, devuelve vectores normalizados: lo comprobamos (norma 1).
 
 > **▶ Práctica** — notebook, sección 2: la colección se borra y se crea de nuevo con espacio `cosine` (por la trampa de `get_or_create`), y la consulta imprime distancia y similitud. La práctica de esa sección pide pedir `n_results=6` y comprobar que el orden coincide con el de la fuerza bruta: dos implementaciones del mismo concepto deben dar el mismo ranking.
 
@@ -481,7 +481,7 @@ flowchart LR
     class R ret
 ```
 
-Es lo que se construye hoy (`rag_v1`) y lo que Gao et al. (2023) llaman **Naive RAG**: una búsqueda, un prompt, una respuesta. Su prompt solo pide "respondé usando el contexto": no delimita la evidencia, no dice qué hacer si no alcanza ni de dónde sale cada afirmación. Convertir esta cadena en un sistema confiable es la Clase 5.
+Es lo que se construye hoy (`rag_v1`) y lo que Gao et al. (2023) llaman **Naive RAG**: una búsqueda, un prompt, una respuesta. Su prompt solo pide "respondé usando el contexto": no delimita la evidencia, no dice qué hacer si no alcanza ni de dónde sale cada afirmación. Con un modelo fuerte puede abstenerse igual ante una pregunta fuera de dominio, pero eso depende del modelo, no del sistema. Convertir esta cadena en un sistema confiable es la Clase 5.
 
 > **▶ Práctica** — notebook, sección 11: se arma `rag_v1` y se prueba con una pregunta del corpus y una fuera de dominio.
 
