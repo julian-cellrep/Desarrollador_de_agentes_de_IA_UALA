@@ -98,6 +98,10 @@ Las guías de Anthropic y de OpenAI coinciden en lo esencial (estructurar y deli
 | **Cómo delimitar muchos documentos** | Cada documento en `<document index="n">`, con `<source>` y `<document_content>`, todo dentro de `<documents>`. | XML y el formato `ID | TITLE | CONTENT` funcionaron bien en sus pruebas; JSON, "particularmente mal". |
 | **Anclar la respuesta** | Pedir que primero extraiga citas textuales relevantes y después responda. | Instrucción explícita de usar solo el contexto provisto y, si no alcanza, decir que no tiene la información. |
 
+![Tres columnas con el orden de instrucciones, documentos y pregunta según la plantilla del curso, Anthropic y OpenAI](img/prompt-anatomia.svg)
+
+*Figura 1. Orden de las partes del prompt según cada recomendación (esquema).*
+
 Como el curso es agnóstico de proveedor, la conclusión práctica es: **delimitá y estructurá siempre**, y tratá la ubicación exacta (arriba, abajo, ambos) como algo a **probar con tu modelo**, no como una regla universal.
 
 Una plantilla posible (*criterio del curso*, combinando ambas guías):
@@ -138,11 +142,21 @@ Cada chunk que agregás consume tokens de la ventana de contexto del modelo y de
 ventana de contexto − instrucciones − pregunta − tokens reservados para la respuesta
 ```
 
-Con k fijo y chunks largos, ese presupuesto se puede desbordar sin que lo notes. Por eso se arma el contexto **con presupuesto**: se agregan chunks en orden de relevancia hasta que no entra el siguiente. Contar tokens con un tokenizador (Clase 3) es más preciso que contar caracteres.
+Con k fijo y chunks largos, ese presupuesto se puede desbordar sin que lo notes.
+
+![Barra que reparte la ventana de contexto entre instrucciones, pregunta, chunks y respuesta reservada, con un chunk que no entra](img/presupuesto-contexto.svg)
+
+*Figura 2. El presupuesto de la ventana de contexto (esquema, no a escala).* Por eso se arma el contexto **con presupuesto**: se agregan chunks en orden de relevancia hasta que no entra el siguiente. Contar tokens con un tokenizador (Clase 3) es más preciso que contar caracteres.
 
 ### 3.2 Importa dónde está la evidencia
 
 Que algo entre en el contexto no quiere decir que el modelo lo use igual de bien en cualquier posición. Liu et al. (2024) encontraron que el rendimiento suele ser **mejor cuando la información relevante está al principio o al final** del contexto, y **cae** cuando el modelo tiene que usar información que está **en el medio** de un contexto largo.
+
+En sus experimentos con 20 documentos, por ejemplo, GPT-3.5-Turbo acertó el 75,8 % de las preguntas cuando el documento con la respuesta estaba primero, y el 53,8 % cuando estaba en la posición 10: **menos que el 56,1 % que lograba sin ningún documento** (Figura 3). Tener la evidencia en el contexto no alcanza si queda enterrada.
+
+![Gráfico de líneas: exactitud de cuatro modelos según la posición del documento con la respuesta entre 20; las curvas bajan en el medio](img/lost-in-the-middle.svg)
+
+*Figura 3. Exactitud según la posición del documento con la respuesta. Datos de Liu et al., Tablas 1 y 6; modelos de 2023.*
 
 Consecuencias prácticas (*criterio del curso*):
 
@@ -155,6 +169,12 @@ Más contexto tampoco es neutro:
 
 - Shi et al. (2023) mostraron que la información irrelevante en el contexto **baja mucho** el rendimiento del modelo, y que ayuda agregar una instrucción que le diga que ignore lo irrelevante.
 - Cuconasu et al. (2024) distinguen dos tipos de ruido. Los documentos que el buscador puntúa alto pero **no contienen la respuesta** (*distractores*) perjudican. En cambio, en sus experimentos, agregar documentos **al azar** mejoró la precisión hasta un 35 %. Es un resultado contraintuitivo y discutido: la lección para esta clase no es "agregá documentos al azar", sino que **lo peligroso son los distractores**, los chunks que parecen relevantes y no lo son.
+
+En sus tablas, con el documento correcto junto a la pregunta, agregar distractores bajó la exactitud en los cuatro modelos evaluados: con Llama2, de 0,56 a 0,37 con 8 distractores. Agregar documentos al azar, en cambio, tuvo efectos mixtos: con MPT subió, con Llama2 y Phi-2 quedó cerca del valor original, y con Falcon bajó (Figura 4).
+
+![Cuatro gráficos, uno por modelo: la exactitud cae con distractores y se mantiene o varía poco con documentos al azar](img/power-of-noise.svg)
+
+*Figura 4. Distractores contra documentos al azar. Datos de Cuconasu et al., Tablas 1 y 2 (posición near); modelos chicos de 2023.*
 
 > **▶ Práctica** — notebook, sección 3: armar el contexto con un presupuesto de tokens y orden por relevancia, y ver qué chunks quedan afuera cuando el presupuesto es chico.
 
@@ -208,6 +228,10 @@ Algunos modelos pueden devolver citas como parte estructurada de la respuesta: q
 
 - **Pedido**: cada documento va en un bloque `document` con `"citations": {"enabled": True}`. El formato tiene que ser `txt` o `pdf`, el contenido se pasa en `bytes` (no desde S3), y el documento tiene que ir acompañado de un bloque de texto con la pregunta.
 - **Respuesta**: las partes citadas llegan en bloques `citationsContent`, con `content` (el texto generado) y `citations`. Cada cita trae `title`, `sourceContent` (el texto citado) y una `location` que, para documentos de texto, es `documentChar` con `documentIndex`, `start` y `end`.
+
+![Un documento con un tramo resaltado, la respuesta del modelo con la parte citada y los campos de la cita](img/cita-nativa.svg)
+
+*Figura 5. Qué devuelve una cita nativa: el tramo citado y su ubicación en el documento (esquema).*
 
 ```python
 respuesta = bedrock.converse(
@@ -519,7 +543,7 @@ Cada entrada indica cómo se revisó:
 - **Dónde aparece:** sección 2.3.
 
 #### Liu et al. — *Lost in the Middle: How Language Models Use Long Contexts* (TACL)
-[arXiv:2307.03172](https://arxiv.org/abs/2307.03172) · Revisión: abstract leído
+[arXiv:2307.03172](https://arxiv.org/abs/2307.03172) · Revisión: abstract leído; los datos de la Figura 3 salen de las Tablas 1 y 6, leídas del PDF
 
 - **Qué dice:** el rendimiento suele ser mejor cuando la información relevante está al principio o al final del contexto, y cae cuando está en el medio de un contexto largo.
 - **Por qué importa:** justifica ordenar los chunks y no llenar el contexto de más.
@@ -533,7 +557,7 @@ Cada entrada indica cómo se revisó:
 - **Dónde aparece:** sección 3.3.
 
 #### Cuconasu et al. — *The Power of Noise: Redefining Retrieval for RAG Systems* (2024)
-[arXiv:2401.14887](https://arxiv.org/abs/2401.14887) · Revisión: abstract leído (v4)
+[arXiv:2401.14887](https://arxiv.org/abs/2401.14887) · Revisión: abstract leído (v4); los datos de la Figura 4 salen de las Tablas 1 y 2, leídas del texto
 
 - **Qué dice:** los documentos que el buscador puntúa alto pero no son relevantes perjudican; agregar documentos al azar mejoró la precisión hasta un 35 % en sus experimentos.
 - **Por qué importa:** separa los distractores (el problema real) del ruido en general. El resultado sobre documentos al azar es contraintuitivo: no es una recomendación.

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="430" viewBox="0 0 720 430" role="img" aria-labelledby="t d">
+<title id="t">Qué devuelve una cita nativa</title><desc id="d">Un documento con un tramo resaltado y la respuesta del modelo con la parte citada, unidos por una flecha, con los campos de la cita.</desc>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker></defs>
+<rect x="0.5" y="0.5" width="719" height="429" rx="12" fill="#ffffff" stroke="#e5e7eb"/>
+<text x="24" y="32" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="17" fill="#111827" text-anchor="start" font-weight="bold">Qué devuelve una cita nativa (Converse API)</text>
+<text x="24" y="50" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">Esquema con un chunk del corpus de la clase; campos según la referencia de la API de Bedrock.</text>
+<rect x="24" y="70" width="672" height="100" rx="8" fill="#eff6ff" stroke="#93c5fd"/><text x="40" y="92" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="12.5" fill="#1e3a8a" text-anchor="start" font-weight="bold">Documento enviado (índice 0, nombre &quot;apis-02&quot;)</text>
+<text x="40" y="116" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="12.5" fill="#111827">Los parámetros de inferencia como <tspan fill="#92400e" font-weight="bold" style="text-decoration:underline">temperature y maxTokens van en el campo inferenceConfig</tspan></text>
+<text x="40" y="136" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="12.5" fill="#111827">de la Converse API.</text>
+<text x="40" y="157" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="11.5" fill="#92400e" text-anchor="start" font-weight="normal">caracteres 34 a 89: el tramo citado</text>
+<rect x="24" y="205" width="672" height="70" rx="8" fill="#fffbeb" stroke="#fcd34d"/><text x="40" y="227" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="12.5" fill="#78350f" text-anchor="start" font-weight="bold">Respuesta del modelo</text>
+<text x="40" y="255" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="13" fill="#111827">Según la guía, <tspan fill="#92400e" font-weight="bold">la temperatura y el máximo de tokens se configuran en inferenceConfig</tspan>.</text>
+<line x1="330" y1="203" x2="330" y2="166" stroke="#92400e" stroke-width="1.8" marker-end="url(#ar)"/>
+<rect x="24" y="300" width="672" height="110" rx="8" fill="#f9fafb" stroke="#e5e7eb"/><text x="40" y="322" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="12.5" fill="#111827" text-anchor="start" font-weight="bold">citationsContent (bloque de la respuesta)</text>
+<text x="40" y="346" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="11.5" fill="#374151" text-anchor="start" font-weight="normal">content[].text  →  &quot;la temperatura y el máximo de tokens se configuran en inferenceConfig&quot;</text>
+<text x="40" y="368" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="11.5" fill="#374151" text-anchor="start" font-weight="normal">citations[].title  →  &quot;apis-02&quot;     citations[].sourceContent[].text  →  el tramo citado</text>
+<text x="40" y="390" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="11.5" fill="#374151" text-anchor="start" font-weight="normal">citations[].location.documentChar  →  documentIndex = 0,  start = 34,  end = 89</text>
+</svg>

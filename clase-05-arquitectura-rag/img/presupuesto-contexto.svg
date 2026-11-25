@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="330" viewBox="0 0 720 330" role="img" aria-labelledby="t d">
+<title id="t">Presupuesto de la ventana de contexto</title><desc id="d">Barra horizontal que reparte la ventana de contexto entre instrucciones, pregunta, respuesta reservada y evidencia; los chunks entran en orden de relevancia hasta que uno no entra.</desc>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker></defs>
+<rect x="0.5" y="0.5" width="719" height="329" rx="12" fill="#ffffff" stroke="#e5e7eb"/>
+<text x="24" y="32" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="17" fill="#111827" text-anchor="start" font-weight="bold">Presupuesto de la ventana de contexto</text>
+<text x="24" y="50" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">Esquema, no a escala: los chunks entran del más relevante al menos relevante, hasta que el siguiente no entra.</text>
+<rect x="40" y="96" width="640" height="72" rx="8" fill="none" stroke="#9ca3af" stroke-dasharray="5 4"/>
+<text x="40" y="88" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="11.5" fill="#374151" text-anchor="start" font-weight="normal">ventana de contexto del modelo</text>
+<rect x="40" y="100" width="70" height="64" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.3"/>
+<text x="75.0" y="137.0" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="11.5" fill="#111827" text-anchor="middle" font-weight="normal">instruc.</text>
+<rect x="110" y="100" width="60" height="64" fill="#fef3c7" stroke="#d97706" stroke-width="1.3"/>
+<text x="140.0" y="137.0" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="11.5" fill="#111827" text-anchor="middle" font-weight="normal">pregunta</text>
+<rect x="170" y="100" width="95" height="64" fill="#dbeafe" stroke="#2563eb" stroke-width="1.3"/>
+<text x="217.5" y="137.0" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="11.5" fill="#111827" text-anchor="middle" font-weight="bold">chunk 1</text>
+<rect x="265" y="100" width="85" height="64" fill="#dbeafe" stroke="#2563eb" stroke-width="1.3"/>
+<text x="307.5" y="137.0" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="11.5" fill="#111827" text-anchor="middle" font-weight="bold">chunk 2</text>
+<rect x="350" y="100" width="75" height="64" fill="#dbeafe" stroke="#2563eb" stroke-width="1.3"/>
+<text x="387.5" y="137.0" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="11.5" fill="#111827" text-anchor="middle" font-weight="bold">chunk 3</text>
+<rect x="425" y="100" width="95" height="64" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.3"/>
+<text x="472.5" y="137.0" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="11.5" fill="#111827" text-anchor="middle" font-weight="normal">libre</text>
+<rect x="520" y="100" width="160" height="64" fill="#dcfce7" stroke="#16a34a" stroke-width="1.3"/>
+<text x="600.0" y="137.0" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="11.5" fill="#111827" text-anchor="middle" font-weight="normal">respuesta reservada</text>
+<rect x="435" y="198" width="120" height="44" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-dasharray="5 3"/><text x="495" y="225" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="11.5" fill="#dc2626" text-anchor="middle" font-weight="bold">chunk 4: no entra</text>
+<line x1="495" y1="196" x2="465" y2="168" stroke="#dc2626" stroke-width="1.5" marker-end="url(#ar)"/>
+<path d="M170,176 L170,184 L520,184 L520,176" fill="none" stroke="#2563eb" stroke-width="1.5"/><text x="170" y="288" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="12" fill="#1e3a8a" text-anchor="start" font-weight="normal">evidencia disponible = ventana − instrucciones − pregunta − respuesta reservada</text>
+<text x="24" y="312" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">El orden importa: el chunk más relevante va primero (no enterrado en el medio), y lo que no entra queda afuera.</text>
+</svg>
