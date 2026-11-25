@@ -1,0 +1,6 @@
+boto3
+python-dotenv
+numpy
+tiktoken
+# Versión fijada: los comportamientos que se enseñan están comprobados con esta versión
+chromadb==1.5.9
