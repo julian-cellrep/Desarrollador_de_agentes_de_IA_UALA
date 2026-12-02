@@ -418,7 +418,7 @@ Para fusionar rankings se usa **Reciprocal Rank Fusion** (Cormack et al., 2009):
 
 $$\text{RRF}(d) = \sum_{\text{listas}} \frac{1}{k + \text{posición}(d)}$$
 
-donde $k$ es una constante que suaviza el peso de las primeras posiciones. Los autores mostraron que este método simple, sin entrenamiento, supera a cada sistema por separado y a otros métodos de fusión. RRF vuelve en la Clase 6, para combinar búsqueda semántica y por palabras clave.
+donde $k$ es una constante que mitiga el peso de los primeros puestos de un ranking aislado. Los autores usaron $k = 60$, fijado en una prueba piloto, y lo describen como casi óptimo, aunque "no crítico". Los autores mostraron que este método simple, sin entrenamiento, supera a cada sistema por separado y a otros métodos de fusión. RRF vuelve en la Clase 6, para combinar búsqueda semántica y por palabras clave.
 
 > **▶ Práctica** — notebook, sección 10: tomar una consulta coloquial que falla en la recuperación, aplicar query rewriting y comprobar con el diagnóstico que el chunk correcto ahora llega. Después, multi-query con fusión RRF sobre una pregunta ambigua.
 
@@ -678,7 +678,7 @@ Cada entrada indica cómo se revisó:
 - **Dónde aparece:** sección 10.2.
 
 #### Cormack, Clarke y Büttcher — *Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods* (SIGIR 2009)
-[PDF](https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf) · Revisión: resúmenes
+[PDF](https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf) · Revisión: leída (fórmula y elección de k)
 
 - **Qué dice:** un método simple y sin entrenamiento para combinar rankings que supera a cada sistema individual y a otros métodos de fusión.
 - **Por qué importa:** es el origen de la fórmula de RRF de la sección 10.2, que vuelve en la Clase 6.

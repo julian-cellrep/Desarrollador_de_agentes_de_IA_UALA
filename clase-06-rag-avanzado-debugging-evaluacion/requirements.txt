@@ -1,0 +1,12 @@
+boto3
+python-dotenv
+numpy
+pydantic
+tiktoken
+rank_bm25==0.2.2
+# Versión fijada: los comportamientos que se enseñan están comprobados con esta versión
+chromadb==1.5.9
+
+# Complementario (sección 6.2): la librería ragas
+ragas==0.4.4
+langchain-aws==1.10.0
