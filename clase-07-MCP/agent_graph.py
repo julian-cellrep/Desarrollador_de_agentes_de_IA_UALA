@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 from typing import Any, Callable, TypedDict
 
 from langgraph.graph import END, START, StateGraph
@@ -33,13 +34,16 @@ def build_tool_agent_graph(
 
     def agent_node(state: AgentState) -> dict[str, Any]:
         step = state["step"] + 1
-        print(f"\n######## agent step {step}/{state['max_steps']} ########")
+        print(f"\n######## agent step {step}/{state['max_steps']} ########", flush=True)
+        t0 = time.perf_counter()
         assistant = chat_fn(
             state["messages"],
             tools=tools,
             show_prompt=show_prompts,
         )
-        print("assistant:", json.dumps(assistant, ensure_ascii=False)[:500])
+        dt = time.perf_counter() - t0
+        print(f"llm done in {dt:.1f}s", flush=True)
+        print("assistant:", json.dumps(assistant, ensure_ascii=False)[:500], flush=True)
         return {
             "messages": state["messages"] + [assistant],
             "step": step,
@@ -48,16 +52,19 @@ def build_tool_agent_graph(
     def tools_node(state: AgentState) -> dict[str, Any]:
         last = state["messages"][-1]
         new_msgs: list[dict] = []
+        print("→ tools_node", flush=True)
         for i, tc in enumerate(last.get("tool_calls") or []):
             fn = tc["function"]
             name, args = fn["name"], fn["arguments"]
             if isinstance(args, str):
                 args = json.loads(args)
-            print(f"tool → {name}({args})")
+            print(f"tool → {name}({args})", flush=True)
+            t0 = time.perf_counter()
             try:
                 result = run_tool(name, args)
             except Exception as e:  # noqa: BLE001 — queremos devolver error al modelo
                 result = {"error": type(e).__name__, "message": str(e)}
+            print(f"  tool done in {time.perf_counter() - t0:.1f}s", flush=True)
             content = (
                 result
                 if isinstance(result, str)
@@ -73,7 +80,7 @@ def build_tool_agent_graph(
             else:
                 tool_msg["tool_call_id"] = f"call_{i}"
             new_msgs.append(tool_msg)
-            print("  →", content[:300])
+            print("  →", content[:300], flush=True)
         return {"messages": state["messages"] + new_msgs}
 
     def route(state: AgentState) -> str:

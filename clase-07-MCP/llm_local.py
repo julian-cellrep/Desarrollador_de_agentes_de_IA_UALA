@@ -2,18 +2,25 @@
 
 Encapsula carga del modelo, apply_chat_template, generate y parseo de
 <tool_call>…</tool_call> al formato de mensajes estilo Transformers/OpenAI.
+
+Nota de performance (MPS/CPU): un `max_new_tokens` alto sin stop temprano
+hace que el modelo siga generando después del tool call — en Apple Silicon
+512 tokens de un 7B pueden tardar muchos minutos por paso del grafo.
 """
 
 from __future__ import annotations
 
 import json
 import re
+import time
 from typing import Any
 
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 DEFAULT_MODEL_ID = "Qwen/Qwen2.5-7B-Instruct"
+# Suficiente para un tool call JSON o una respuesta corta; evitá 512 en demos locales.
+DEFAULT_MAX_NEW_TOKENS = 128
 
 
 def try_parse_tool_calls(content: str) -> dict[str, Any]:
@@ -47,6 +54,7 @@ class LocalQwen:
     """Wrapper mínimo alrededor de Qwen2.5-Instruct + chat template con tools."""
 
     def __init__(self, model_id: str = DEFAULT_MODEL_ID):
+        self.provider = "local"
         self.model_id = model_id
         self.tokenizer = AutoTokenizer.from_pretrained(model_id)
         self.model = AutoModelForCausalLM.from_pretrained(
@@ -56,6 +64,15 @@ class LocalQwen:
         )
         self.model.eval()
         self.device = next(self.model.parameters()).device
+
+        # IDs de fin de turno (Qwen chat)
+        eos_ids = []
+        if self.tokenizer.eos_token_id is not None:
+            eos_ids.append(self.tokenizer.eos_token_id)
+        im_end = self.tokenizer.convert_tokens_to_ids("<|im_end|>")
+        if isinstance(im_end, int) and im_end >= 0 and im_end not in eos_ids:
+            eos_ids.append(im_end)
+        self._eos_token_id = eos_ids if len(eos_ids) > 1 else (eos_ids[0] if eos_ids else None)
 
     def render_prompt(
         self,
@@ -74,7 +91,7 @@ class LocalQwen:
         self,
         messages: list[dict],
         tools: list[dict] | None = None,
-        max_new_tokens: int = 512,
+        max_new_tokens: int = DEFAULT_MAX_NEW_TOKENS,
         show_prompt: bool = False,
     ) -> tuple[str, str]:
         """Aplica el chat template y genera texto nuevo.
@@ -90,26 +107,57 @@ class LocalQwen:
 
         inputs = self.tokenizer(prompt_text, return_tensors="pt")
         inputs = {k: v.to(self.device) for k, v in inputs.items()}
+        n_prompt = int(inputs["input_ids"].shape[1])
+        print(
+            f"[local] generate: prompt_tokens={n_prompt} max_new_tokens={max_new_tokens} device={self.device}",
+            flush=True,
+        )
 
+        gen_kwargs: dict[str, Any] = {
+            "max_new_tokens": max_new_tokens,
+            "do_sample": False,
+            "pad_token_id": self.tokenizer.pad_token_id or self.tokenizer.eos_token_id,
+        }
+        if self._eos_token_id is not None:
+            gen_kwargs["eos_token_id"] = self._eos_token_id
+
+        # Cortá apenas cierra un tool call (evita seguir generando hasta max_new_tokens).
+        # Requiere transformers reciente; si no está, seguimos igual.
+        try:
+            gen_kwargs["stop_strings"] = ["</tool_call>", "<|im_end|>"]
+            gen_kwargs["tokenizer"] = self.tokenizer
+        except Exception:
+            pass
+
+        t0 = time.perf_counter()
         with torch.no_grad():
-            output_ids = self.model.generate(
-                **inputs,
-                max_new_tokens=max_new_tokens,
-                do_sample=False,
-            )
+            try:
+                output_ids = self.model.generate(**inputs, **gen_kwargs)
+            except TypeError:
+                # transformers viejo sin stop_strings
+                gen_kwargs.pop("stop_strings", None)
+                gen_kwargs.pop("tokenizer", None)
+                output_ids = self.model.generate(**inputs, **gen_kwargs)
 
-        new_tokens = output_ids[0, inputs["input_ids"].shape[1] :]
+        new_tokens = output_ids[0, n_prompt:]
         generated_text = self.tokenizer.decode(new_tokens, skip_special_tokens=False)
+        print(
+            f"[local] generate done in {time.perf_counter() - t0:.1f}s "
+            f"(new_tokens={int(new_tokens.shape[0])})",
+            flush=True,
+        )
         return prompt_text, generated_text
 
     def chat(
         self,
         messages: list[dict],
         tools: list[dict] | None = None,
-        max_new_tokens: int = 512,
+        max_new_tokens: int = DEFAULT_MAX_NEW_TOKENS,
         show_prompt: bool = False,
+        **kwargs: Any,
     ) -> dict[str, Any]:
         """Una vuelta de generación → mensaje assistant (posiblemente con tool_calls)."""
+        # Ignoramos kwargs cloud-only (temperature, etc.)
         _, generated = self.generate_from_messages(
             messages,
             tools=tools,
@@ -129,4 +177,5 @@ def load_local_qwen(model_id: str = DEFAULT_MODEL_ID) -> LocalQwen:
     llm = LocalQwen(model_id=model_id)
     print("Modelo device:", llm.device)
     print("dtype        :", next(llm.model.parameters()).dtype)
+    print(f"max_new_tokens default: {DEFAULT_MAX_NEW_TOKENS}")
     return llm
