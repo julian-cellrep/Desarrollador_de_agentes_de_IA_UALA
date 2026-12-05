@@ -1,4 +1,4 @@
-# Notebooks 01–04 — tool calling, LangGraph, registry, MCP
+# Notebooks 01–05 — tool calling, LangGraph, registry, MCP stdio + HTTP/SSE
 torch>=2.2.0
 transformers>=4.45.0
 accelerate>=0.33.0

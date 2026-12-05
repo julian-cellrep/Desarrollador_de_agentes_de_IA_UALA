@@ -21,7 +21,8 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 HERE = Path(__file__).resolve().parent
-DEFAULT_SERVER = HERE / "mcp_server.py"
+ROOT = HERE.parent  # clase-07-MCP (para importar `common` en el subproceso)
+DEFAULT_SERVER = HERE / "server_stdio.py"
 
 
 def mcp_tools_to_openai(mcp_tools: list[Any]) -> list[dict[str, Any]]:
@@ -76,9 +77,11 @@ class MCPToolBridge:
         self,
         server_script: str | Path = DEFAULT_SERVER,
         python_executable: str | None = None,
+        cwd: str | Path | None = None,
     ):
         self.server_script = Path(server_script).resolve()
         self.python_executable = python_executable or sys.executable
+        self.cwd = Path(cwd).resolve() if cwd else ROOT
         self._loop = asyncio.new_event_loop()
         self._thread: threading.Thread | None = None
         self._session: ClientSession | None = None
@@ -112,10 +115,19 @@ class MCPToolBridge:
         return self.list_openai_tools()
 
     async def _session_lifetime(self) -> None:
+        import os
+
+        # Prefer PYTHONPATH via env so `common` resolves in the child process.
+        env = os.environ.copy()
+        existing = env.get("PYTHONPATH", "")
+        env["PYTHONPATH"] = (
+            str(self.cwd) if not existing else f"{self.cwd}{os.pathsep}{existing}"
+        )
         params = StdioServerParameters(
             command=self.python_executable,
             args=[str(self.server_script)],
-            cwd=str(self.server_script.parent),
+            cwd=str(self.cwd),
+            env=env,
         )
         async with stdio_client(params) as (read, write):
             async with ClientSession(read, write) as session:
@@ -159,7 +171,6 @@ class MCPToolBridge:
             self._thread.join(timeout=30)
         if not self._loop.is_closed():
             self._loop.call_soon_threadsafe(self._loop.stop)
-            # drain
             try:
                 self._loop.run_until_complete(asyncio.sleep(0))
             except Exception:
@@ -177,10 +188,16 @@ class MCPToolBridge:
 
 async def demo_list_and_call() -> None:
     """Smoke test rápido: list + una conversión (sesión corta)."""
+    import os
+
+    env = os.environ.copy()
+    existing = env.get("PYTHONPATH", "")
+    env["PYTHONPATH"] = str(ROOT) if not existing else f"{ROOT}{os.pathsep}{existing}"
     params = StdioServerParameters(
         command=sys.executable,
         args=[str(DEFAULT_SERVER)],
-        cwd=str(HERE),
+        cwd=str(ROOT),
+        env=env,
     )
     async with stdio_client(params) as (read, write):
         async with ClientSession(read, write) as session:
@@ -199,5 +216,10 @@ if __name__ == "__main__":
     print("--- bridge ---")
     with MCPToolBridge() as bridge:
         print([t["function"]["name"] for t in bridge.list_openai_tools()])
-        print(bridge.call("convert_currency", {"amount": 5, "from_currency": "USD", "to_currency": "EUR"}))
+        print(
+            bridge.call(
+                "convert_currency",
+                {"amount": 5, "from_currency": "USD", "to_currency": "EUR"},
+            )
+        )
     print("bridge closed ok")

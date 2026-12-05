@@ -142,7 +142,7 @@ class ToolRegistry:
 
 def build_default_registry() -> ToolRegistry:
     """Registra las tools HTTP de tools.py con contratos Pydantic."""
-    from tools import (
+    from common.tools import (
         convert_currency,
         get_current_temperature,
         get_temperature_date,

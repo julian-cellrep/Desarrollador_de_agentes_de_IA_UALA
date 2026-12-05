@@ -337,7 +337,7 @@ def load_llm(backend: str, model: str | None = None):
     """
     b = backend.strip().lower()
     if b == "local":
-        from llm_local import load_local_qwen
+        from common.llm_local import load_local_qwen
 
         return load_local_qwen(model_id=model) if model else load_local_qwen()
     if b == "openai":
