@@ -17,11 +17,12 @@ class AgentState(TypedDict):
 
 ChatFn = Callable[..., dict[str, Any]]
 ToolRunner = Callable[[str, dict[str, Any]], dict[str, Any] | str]
+ToolsSpec = list[dict] | Callable[[], list[dict]]
 
 
 def build_tool_agent_graph(
     chat_fn: ChatFn,
-    tools: list[dict],
+    tools: ToolsSpec,
     run_tool: ToolRunner,
     *,
     show_prompts: bool = False,
@@ -30,7 +31,11 @@ def build_tool_agent_graph(
 
     chat_fn(messages, tools=..., show_prompt=...) → assistant message dict
     run_tool(name, args) → result dict o string (se serializa a JSON en role=tool)
+    tools: lista fija o callable que devuelve el catálogo actual (notebook 09).
     """
+
+    def _current_tools() -> list[dict]:
+        return tools() if callable(tools) else tools
 
     def agent_node(state: AgentState) -> dict[str, Any]:
         step = state["step"] + 1
@@ -38,7 +43,7 @@ def build_tool_agent_graph(
         t0 = time.perf_counter()
         assistant = chat_fn(
             state["messages"],
-            tools=tools,
+            tools=_current_tools(),
             show_prompt=show_prompts,
         )
         dt = time.perf_counter() - t0

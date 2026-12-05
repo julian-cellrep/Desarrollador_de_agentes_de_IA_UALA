@@ -1,4 +1,4 @@
-# Clase 7 — De tool calling a MCP (escalera)
+# Clase 7 — De tool calling a MCP y harnesses (escalera)
 
 ## Secuencia de notebooks
 
@@ -6,26 +6,23 @@
 2. `02-langgraph-tool-loop.ipynb` — el mismo loop orquestado con **LangGraph** (`StateGraph` a mano, `max_steps`). Backend `openai`, `aws` (Bedrock/Claude) o `local` (Qwen).
 3. `03-tool-registry-contracts.ipynb` — **registry** con contratos Pydantic, allowlist, timeouts y errores estructurados; mismo grafo, mejor ingeniería de tools.
 4. `04-mcp-client-server.ipynb` — **MCP stdio**: el cliente **lanza** un servidor; `tools/list` / `tools/call` alimentan el grafo.
-5. `05-mcp-http-sse.ipynb` — **MCP remoto HTTP/SSE** (avanzado/producción): server **ya levantado**; el cliente **conecta** a una URL, puede filtrar el catálogo, y alimenta el mismo grafo.
+5. `05-mcp-http-sse.ipynb` — **MCP remoto HTTP/SSE**: server **ya levantado**; el cliente **conecta** a una URL, puede filtrar el catálogo.
+6. `06-host-vs-protocol.ipynb` — **Host / harness** vs protocolo MCP (quién decide la política).
+7. `07-product-harnesses.ipynb` — **Cursor** (lab) + Claude Code (tabla): MCP config, `AGENTS.md`, skills vs tools.
+8. `08-context-economics.ipynb` — Economía de contexto: skills + catálogos MCP; medir bloat vs filtro.
+9. `09-deferred-tool-binding.ipynb` — Progressive disclosure runnable: `search_tools` → `bind_tools` en LangGraph.
+10. `10-code-execution-mcp.ipynb` — Code execution with MCP (patrón Anthropic): tools como FS/código + sandbox didáctico.
 
 ## Layout de código
 
 ```text
 clase-07-MCP/
-  01-…05-*.ipynb
+  01-…10-*.ipynb
   path_setup.py          # sys.path helper para notebooks
-  common/                # compartido por todos los notebooks
-    tools.py
-    registry.py
-    agent_graph.py
-    llm_local.py
-    llm_cloud.py
-  mcp_host/              # frontera MCP (no confundir con el paquete PyPI `mcp`)
-    app.py               # FastMCP + tools compartidas
-    server_stdio.py      # transport stdio (notebook 04)
-    client_stdio.py      # bridge stdio → LangGraph
-    server_http.py       # transport SSE/HTTP de larga vida (notebook 05)
-    client_http.py       # bridge HTTP/SSE → LangGraph (notebook 05)
+  common/                # tools, registry, LLMs, LangGraph
+  mcp_host/              # servers/clients MCP (no confundir con PyPI `mcp`)
+  harness/               # métricas de contexto + DeferredToolHost (08–09)
+  code_exec/             # FS de tools + sandbox (10)
 ```
 
 | Carpeta / archivo | Rol |
@@ -35,6 +32,8 @@ clase-07-MCP/
 | `mcp_host/client_stdio.py` | Cliente + `MCPToolBridge` para LangGraph |
 | `mcp_host/server_http.py` | Servidor MCP SSE (ya up; el cliente se conecta) |
 | `mcp_host/client_http.py` | `MCPHttpBridge`: connect + filtro + bridge síncrono |
+| `harness/` | `context_metrics`, `DeferredToolHost` |
+| `code_exec/` | Generación `servers/*.py` + `run_with_inprocess_mcp` |
 
 ## Entorno
 
@@ -51,7 +50,7 @@ O con pip:
 pip install -r clase-07-MCP/requirements.txt
 ```
 
-Para notebooks 02–05, elegí un backend LLM y configurá el `.env` de la raíz (ver `.env.example`):
+Para notebooks 02–05 y 09, elegí un backend LLM y configurá el `.env` de la raíz (ver `.env.example`):
 
 ```bash
 # BACKEND = "openai"
@@ -71,7 +70,7 @@ cd clase-07-MCP
 python -m mcp_host.client_stdio
 ```
 
-Server HTTP para el notebook 05 (dejar corriendo en una terminal):
+Server HTTP para el notebook 05 / lab Cursor (dejar corriendo en una terminal):
 
 ```bash
 cd clase-07-MCP
@@ -89,8 +88,6 @@ Abrí los notebooks desde `clase-07-MCP/` (o desde la raíz del repo: `path_setu
 
 ```bash
 jupyter notebook clase-07-MCP/01-tool-calling-review.ipynb
-jupyter notebook clase-07-MCP/02-langgraph-tool-loop.ipynb
-jupyter notebook clase-07-MCP/03-tool-registry-contracts.ipynb
-jupyter notebook clase-07-MCP/04-mcp-client-server.ipynb
-jupyter notebook clase-07-MCP/05-mcp-http-sse.ipynb
+# ...
+jupyter notebook clase-07-MCP/10-code-execution-mcp.ipynb
 ```
