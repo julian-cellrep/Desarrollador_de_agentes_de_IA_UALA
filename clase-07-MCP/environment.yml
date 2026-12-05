@@ -22,3 +22,4 @@ dependencies:
       - openai>=1.40.0
       - boto3>=1.34.0
       - python-dotenv>=1.0.0
+      - "mcp>=1.2,<2"
