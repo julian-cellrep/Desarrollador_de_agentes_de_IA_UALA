@@ -1,0 +1,8 @@
+# Notebook 01 — revisión de tool calling con modelo local
+torch>=2.2.0
+transformers>=4.45.0
+accelerate>=0.33.0
+sentencepiece
+protobuf
+jupyter
+ipywidgets

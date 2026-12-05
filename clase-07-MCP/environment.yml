@@ -1,0 +1,19 @@
+name: clase-07-mcp
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - jupyter
+  - ipykernel
+  - ipywidgets
+  # numpy / torch / transformers van por pip. El numpy de conda-forge enlaza
+  # OpenBLAS con su propia libomp, y el wheel de PyTorch trae otra: al importar
+  # ambos el proceso aborta (OMP Error #15).
+  - pip:
+      - numpy
+      - torch>=2.2.0
+      - transformers>=4.45.0
+      - accelerate>=0.33.0
+      - sentencepiece
+      - protobuf
