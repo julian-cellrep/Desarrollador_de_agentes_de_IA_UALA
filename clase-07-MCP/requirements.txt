@@ -1,4 +1,4 @@
-# Notebook 01 — revisión de tool calling con modelo local
+# Notebooks 01–03 — tool calling, LangGraph, registry
 torch>=2.2.0
 transformers>=4.45.0
 accelerate>=0.33.0
@@ -6,3 +6,7 @@ sentencepiece
 protobuf
 jupyter
 ipywidgets
+langgraph>=0.2.0
+pydantic>=2.0
+openai>=1.40.0
+python-dotenv>=1.0.0
