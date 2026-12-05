@@ -3,6 +3,7 @@
 ## Contenido de esta carpeta
 
 - `01-tool-calling-review.ipynb`: revisión de tool calling **bajo el capó** con `Qwen/Qwen2.5-7B-Instruct`. El foco es ver exactamente cómo el chat template inyecta los schemas de herramientas en el contexto, cómo el modelo emite `<tool_call>`, y cómo se reinyectan los resultados.
+- `tools.py`: tools + schemas (`TOOLS`) + mapa `TOOL_IMPL`. Clima vía [Open-Meteo](https://open-meteo.com/); divisas vía [Frankfurter](https://www.frankfurter.app/docs/) / ECB (ambas sin API key).
 - `environment.yml`: entorno conda recomendado para esta carpeta.
 - `requirements.txt`: mismas dependencias vía pip (si no usás conda).
 
