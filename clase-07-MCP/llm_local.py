@@ -3,9 +3,9 @@
 Encapsula carga del modelo, apply_chat_template, generate y parseo de
 <tool_call>…</tool_call> al formato de mensajes estilo Transformers/OpenAI.
 
-Nota de performance (MPS/CPU): un `max_new_tokens` alto sin stop temprano
-hace que el modelo siga generando después del tool call — en Apple Silicon
-512 tokens de un 7B pueden tardar muchos minutos por paso del grafo.
+Nota de performance (MPS/CPU): mantené `max_new_tokens` acotado; en Apple Silicon
+un 7B generando cientos de tokens por paso puede tardar varios minutos.
+El stop es solo `<|im_end|>` para permitir varios `<tool_call>` en paralelo.
 """
 
 from __future__ import annotations
@@ -121,10 +121,11 @@ class LocalQwen:
         if self._eos_token_id is not None:
             gen_kwargs["eos_token_id"] = self._eos_token_id
 
-        # Cortá apenas cierra un tool call (evita seguir generando hasta max_new_tokens).
+        # Solo <|im_end|>: si también paramos en </tool_call>, el modelo no puede
+        # emitir varios tool calls en paralelo en la misma generación.
         # Requiere transformers reciente; si no está, seguimos igual.
         try:
-            gen_kwargs["stop_strings"] = ["</tool_call>", "<|im_end|>"]
+            gen_kwargs["stop_strings"] = ["<|im_end|>"]
             gen_kwargs["tokenizer"] = self.tokenizer
         except Exception:
             pass
