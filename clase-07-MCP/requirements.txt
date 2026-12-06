@@ -1,4 +1,4 @@
-# Notebooks 01–12 — tool calling, LangGraph, registry, MCP, harnesses, code-exec
+# Notebooks 01–13 — tool calling, LangGraph, registry, MCP, harnesses, code-exec
 torch>=2.2.0
 transformers>=4.45.0
 accelerate>=0.33.0

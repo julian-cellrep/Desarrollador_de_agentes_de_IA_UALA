@@ -1,5 +1,6 @@
-"""Helpers de harness / contexto / hooks (notebooks 08–12)."""
+"""Helpers de harness / contexto / hooks / capstone (notebooks 08–13)."""
 
+from harness.capstone_rubric import score_harness
 from harness.context_metrics import estimate_tokens, tools_payload_chars, tools_payload_json
 from harness.deferred import DeferredToolHost
 from harness.hooks import (
@@ -18,6 +19,7 @@ __all__ = [
     "deny_tools_except",
     "estimate_tokens",
     "make_retry_on_error",
+    "score_harness",
     "tools_payload_chars",
     "tools_payload_json",
 ]

@@ -14,16 +14,17 @@
 10. `10-code-execution-mcp.ipynb` — Code execution with MCP (patrón Anthropic): tools como FS/código + sandbox didáctico.
 11. `11-harness-blueprint.ipynb` — Blueprint del harness: 6 componentes, 4 paradigmas, checklist de completitud + evidencia de surveys.
 12. `12-verification-hooks.ipynb` — Verification & governance: lifecycle hooks (deny, assert, retry, budget) en el loop.
+13. `13-harness-capstone.ipynb` — **Capstone:** ensamblá tu mini-harness en LangGraph (rúbrica must/stretch; base para la próxima clase).
 
 ## Layout de código
 
 ```text
 clase-07-MCP/
-  01-…12-*.ipynb
+  01-…13-*.ipynb
   path_setup.py          # sys.path helper para notebooks
   common/                # tools, registry, LLMs, LangGraph (+ hooks opcionales)
   mcp_host/              # servers/clients MCP (no confundir con PyPI `mcp`)
-  harness/               # context metrics, deferred binding, hooks (08–12)
+  harness/               # context metrics, deferred, hooks, capstone rubric (08–13)
   code_exec/             # FS de tools + sandbox (10)
 ```
 
@@ -34,7 +35,7 @@ clase-07-MCP/
 | `mcp_host/client_stdio.py` | Cliente + `MCPToolBridge` para LangGraph |
 | `mcp_host/server_http.py` | Servidor MCP SSE (ya up; el cliente se conecta) |
 | `mcp_host/client_http.py` | `MCPHttpBridge`: connect + filtro + bridge síncrono |
-| `harness/` | `context_metrics`, `DeferredToolHost`, `hooks` |
+| `harness/` | `context_metrics`, `DeferredToolHost`, `hooks`, `capstone_rubric` |
 | `code_exec/` | Generación `servers/*.py` + `run_with_inprocess_mcp` |
 
 ## Entorno
@@ -52,7 +53,7 @@ O con pip:
 pip install -r clase-07-MCP/requirements.txt
 ```
 
-Para notebooks 02–05, 09 y 12, elegí un backend LLM y configurá el `.env` de la raíz (ver `.env.example`):
+Para notebooks 02–05, 09, 12 y 13, elegí un backend LLM y configurá el `.env` de la raíz (ver `.env.example`):
 
 ```bash
 # BACKEND = "openai"
@@ -92,4 +93,6 @@ Abrí los notebooks desde `clase-07-MCP/` (o desde la raíz del repo: `path_setu
 jupyter notebook clase-07-MCP/01-tool-calling-review.ipynb
 # ...
 jupyter notebook clase-07-MCP/12-verification-hooks.ipynb
+jupyter notebook clase-07-MCP/13-harness-capstone.ipynb
 ```
+
