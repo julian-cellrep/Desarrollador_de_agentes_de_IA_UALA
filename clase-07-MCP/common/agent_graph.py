@@ -1,12 +1,19 @@
-"""StateGraph mínimo: agent ↔ tools con max_steps (notebooks 02–03)."""
+"""StateGraph mínimo: agent ↔ tools con max_steps (+ hooks opcionales, notebook 12)."""
 
 from __future__ import annotations
 
 import json
 import time
-from typing import Any, Callable, TypedDict
+from typing import Any, Callable, TYPE_CHECKING, TypedDict
 
 from langgraph.graph import END, START, StateGraph
+
+if TYPE_CHECKING:
+    from harness.hooks import HookSet
+
+ChatFn = Callable[..., dict[str, Any]]
+ToolRunner = Callable[[str, dict[str, Any]], dict[str, Any] | str]
+ToolsSpec = list[dict] | Callable[[], list[dict]]
 
 
 class AgentState(TypedDict):
@@ -15,29 +22,29 @@ class AgentState(TypedDict):
     max_steps: int
 
 
-ChatFn = Callable[..., dict[str, Any]]
-ToolRunner = Callable[[str, dict[str, Any]], dict[str, Any] | str]
-ToolsSpec = list[dict] | Callable[[], list[dict]]
-
-
 def build_tool_agent_graph(
     chat_fn: ChatFn,
     tools: ToolsSpec,
     run_tool: ToolRunner,
     *,
     show_prompts: bool = False,
+    hooks: HookSet | None = None,
 ):
     """Arma un grafo agent → (tools → agent)* → END.
 
     chat_fn(messages, tools=..., show_prompt=...) → assistant message dict
     run_tool(name, args) → result dict o string (se serializa a JSON en role=tool)
     tools: lista fija o callable que devuelve el catálogo actual (notebook 09).
+    hooks: lifecycle opcional (notebook 12); None = comportamiento previo.
     """
 
     def _current_tools() -> list[dict]:
         return tools() if callable(tools) else tools
 
     def agent_node(state: AgentState) -> dict[str, Any]:
+        if hooks and hooks.before_model is not None:
+            state = hooks.before_model(state)
+
         step = state["step"] + 1
         print(f"\n######## agent step {step}/{state['max_steps']} ########", flush=True)
         t0 = time.perf_counter()
@@ -46,6 +53,8 @@ def build_tool_agent_graph(
             tools=_current_tools(),
             show_prompt=show_prompts,
         )
+        if hooks and hooks.after_model is not None:
+            assistant = hooks.after_model(state, assistant)
         dt = time.perf_counter() - t0
         print(f"llm done in {dt:.1f}s", flush=True)
         print("assistant:", json.dumps(assistant, ensure_ascii=False)[:500], flush=True)
@@ -63,19 +72,45 @@ def build_tool_agent_graph(
             name, args = fn["name"], fn["arguments"]
             if isinstance(args, str):
                 args = json.loads(args)
+
+            if hooks and hooks.before_tool is not None:
+                args = hooks.before_tool(name, args)
+                if isinstance(args, dict) and args.get("error") == "blocked":
+                    result: Any = args
+                    print(f"tool ✗ blocked {name}: {args.get('message')}", flush=True)
+                    content = json.dumps(result, ensure_ascii=False)
+                    tool_msg: dict[str, Any] = {
+                        "role": "tool",
+                        "name": name,
+                        "content": content,
+                    }
+                    tool_msg["tool_call_id"] = tc.get("id") or f"call_{i}"
+                    new_msgs.append(tool_msg)
+                    continue
+
             print(f"tool → {name}({args})", flush=True)
             t0 = time.perf_counter()
             try:
                 result = run_tool(name, args)
-            except Exception as e:  # noqa: BLE001 — queremos devolver error al modelo
-                result = {"error": type(e).__name__, "message": str(e)}
+            except Exception as e:  # noqa: BLE001
+                if hooks and hooks.on_error is not None:
+                    try:
+                        result = hooks.on_error(name, args, e)
+                    except Exception as e2:  # noqa: BLE001
+                        result = {"error": type(e2).__name__, "message": str(e2)}
+                else:
+                    result = {"error": type(e).__name__, "message": str(e)}
+
+            if hooks and hooks.after_tool is not None:
+                result = hooks.after_tool(name, args, result)
+
             print(f"  tool done in {time.perf_counter() - t0:.1f}s", flush=True)
             content = (
                 result
                 if isinstance(result, str)
                 else json.dumps(result, ensure_ascii=False)
             )
-            tool_msg: dict[str, Any] = {
+            tool_msg = {
                 "role": "tool",
                 "name": name,
                 "content": content,
