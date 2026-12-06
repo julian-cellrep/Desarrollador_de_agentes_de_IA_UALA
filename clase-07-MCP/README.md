@@ -14,17 +14,18 @@
 10. `10-code-execution-mcp.ipynb` — Code execution with MCP (patrón Anthropic): tools como FS/código + sandbox didáctico.
 11. `11-harness-blueprint.ipynb` — Blueprint del harness: 6 componentes, 4 paradigmas, checklist de completitud + evidencia de surveys.
 12. `12-verification-hooks.ipynb` — Verification & governance: lifecycle hooks (deny, assert, retry, budget) en el loop.
-13. `13-harness-capstone.ipynb` — **Capstone:** ensamblá tu mini-harness en LangGraph (rúbrica must/stretch; base para la próxima clase).
+13. `13-sandbox-concepts.ipynb` — Sandbox: escalera de aislamiento y límites de “solo Docker” (conceptual; Docker no es must).
+14. `14-harness-capstone.ipynb` — **Capstone:** ensamblá tu mini-harness en LangGraph (rúbrica must/stretch; base para la próxima clase).
 
 ## Layout de código
 
 ```text
 clase-07-MCP/
-  01-…13-*.ipynb
+  01-…14-*.ipynb
   path_setup.py          # sys.path helper para notebooks
   common/                # tools, registry, LLMs, LangGraph (+ hooks opcionales)
   mcp_host/              # servers/clients MCP (no confundir con PyPI `mcp`)
-  harness/               # context metrics, deferred, hooks, capstone rubric (08–13)
+  harness/               # context metrics, deferred, hooks, capstone rubric (08–14)
   code_exec/             # FS de tools + sandbox (10)
 ```
 
@@ -53,7 +54,7 @@ O con pip:
 pip install -r clase-07-MCP/requirements.txt
 ```
 
-Para notebooks 02–05, 09, 12 y 13, elegí un backend LLM y configurá el `.env` de la raíz (ver `.env.example`):
+Para notebooks 02–05, 09, 12 y 14, elegí un backend LLM y configurá el `.env` de la raíz (ver `.env.example`):
 
 ```bash
 # BACKEND = "openai"
@@ -93,6 +94,8 @@ Abrí los notebooks desde `clase-07-MCP/` (o desde la raíz del repo: `path_setu
 jupyter notebook clase-07-MCP/01-tool-calling-review.ipynb
 # ...
 jupyter notebook clase-07-MCP/12-verification-hooks.ipynb
-jupyter notebook clase-07-MCP/13-harness-capstone.ipynb
+jupyter notebook clase-07-MCP/13-sandbox-concepts.ipynb
+jupyter notebook clase-07-MCP/14-harness-capstone.ipynb
 ```
+
 

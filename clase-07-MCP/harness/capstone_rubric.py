@@ -1,4 +1,4 @@
-"""Rubrica del capstone (notebook 13): must / stretch / scoring."""
+"""Rubrica del capstone (notebook 14): must / stretch / scoring."""
 
 from __future__ import annotations
 

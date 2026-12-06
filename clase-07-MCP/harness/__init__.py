@@ -1,4 +1,4 @@
-"""Helpers de harness / contexto / hooks / capstone (notebooks 08–13)."""
+"""Helpers de harness / contexto / hooks / capstone (notebooks 08–14)."""
 
 from harness.capstone_rubric import score_harness
 from harness.context_metrics import estimate_tokens, tools_payload_chars, tools_payload_json
