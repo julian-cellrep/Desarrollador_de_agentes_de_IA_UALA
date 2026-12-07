@@ -1,4 +1,12 @@
-# Clase 7 — De tool calling a MCP y harnesses (escalera)
+# Clase 7 — Del modelo al harness (escalera)
+
+Scaffolding de agentes robustos: del modelo crudo al harness (MCP es un capítulo de Action, no el título de la clase).
+
+## Slides
+
+Deck Marp (Markdown): [`slides/clase-07-del-modelo-al-harness.md`](slides/clase-07-del-modelo-al-harness.md) — *Clase 7 — Del modelo al harness: scaffolding de agentes robustos*.
+
+Abrí el `.md` con la extensión Marp en VS Code/Cursor, o exportá a PDF/HTML desde ahí.
 
 ## Secuencia de notebooks
 
