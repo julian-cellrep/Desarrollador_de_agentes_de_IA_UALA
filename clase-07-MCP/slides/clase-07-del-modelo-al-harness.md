@@ -14,6 +14,8 @@ style: |
   section.lead h1 { font-size: 48px; }
   section.section-title { text-align: center; }
   section.section-title h1 { font-size: 44px; }
+  section.prompt-readable pre,
+  section.prompt-readable code { font-size: 18px; line-height: 1.35; }
 ---
 
 <!-- _class: lead -->
@@ -42,16 +44,50 @@ MCP es un **ladrillo** (Action estándar). El **edificio** es el harness.
 
 ---
 
-# Escalera 01 → 14 (capas del scaffold)
+# El loop del harness (runtime)
 
-| # | Capa | Notebook |
-|---|------|----------|
-| 01–03 | Visibilidad → loop → contracts | tool calling, LangGraph, registry |
-| 04–05 | Action estándar | MCP stdio / HTTP+SSE |
-| 06–07 | Quién decide la política | host vs protocolo; Cursor / Claude |
-| 08–10 | Contexto y Action avanzada | economía, deferred, code-exec |
-| 11–13 | Blueprint + gobernanza | Guo/Meng, hooks, sandbox |
-| 14 | Entrega | capstone LangGraph |
+```text
+Observation → Context → Model → Action → Verify → State → Loop
+```
+
+| Etapa | Qué hace el harness |
+|-------|---------------------|
+| **Observation** | Entrada cruda: user, tool result, evento |
+| **Context** | Qué inyectás al modelo este turno |
+| **Model** | Propone texto / tool_calls (no ejecuta) |
+| **Action** | El host ejecuta (API, MCP, código, …) |
+| **Verify** | Deny, assert, retry, budget, approve |
+| **State** | Transcript, contadores, memoria |
+| **Loop** | Volvé a Context hasta stop / `max_steps` |
+
+El modelo solo piensa. El **harness** observa, empaqueta, actúa, verifica y recuerda.
+
+---
+
+# Roadmap · Guo — 4 paradigmas
+
+1. Prompt engineering  
+2. Context / workflows  
+3. **Harness engineering** ← foco de Clase 7  
+4. Agent-native training  
+
+Las **6 responsabilidades** de runtime de Guo = el loop de la slide anterior  
+(Observation, Context, Control loop / Model, Action, State, Verification).
+
+---
+
+# Roadmap · Meng — `H = (E, T, C, S, L, V)`
+
+| Letra | Significado | Pregunta |
+|-------|-------------|----------|
+| **E** | Execution / entorno | ¿Dónde corre Action? |
+| **T** | Tool integration | ¿Cómo se descubren y llaman tools? |
+| **C** | Context management | ¿Qué ve el modelo? |
+| **S** | State store | ¿Qué persistís entre turnos? |
+| **L** | Lifecycle / hooks | ¿Dónde podés intervenir? |
+| **V** | Verification | ¿Qué políticas aplicás? |
+
+Checklist del **capstone** (notebook 14). Hoy es el mapa; en S11 medimos gaps.
 
 ---
 
@@ -63,13 +99,31 @@ Observation → Context → Model → Action → Verify → State → Loop
                          MCP vive acá
 ```
 
-- **MCP:** discovery + ejecución de tools fuera del proceso (stdio o HTTP/SSE).
-- **Host / harness:** qué schemas ve el modelo, skills, permisos, logging, hooks, sandbox.
+- **MCP:** discovery + ejecución de tools fuera del proceso (stdio o HTTP/SSE) = **Action** estándar.
+- **Host / harness:** Context, Verify, State, loop, skills, permisos, logging.
 - El modelo **nunca** “instala MCP”: solo ve lo que el host inyecta.
+
+Un ladrillo del edificio — no el título de la clase.
 
 ---
 
+# Escalera 01 → 14 (sobre el mapa)
 
+| # | Fortalece | Notebooks |
+|---|-----------|-----------|
+| 01–03 | Model visible + Control loop + contracts (**T** in-process) | tool calling, LangGraph, registry |
+| 04–05 | **Action** vía MCP | stdio / HTTP+SSE |
+| 06–07 | Host dueño del loop (producto) | host vs protocolo; Cursor / Claude |
+| 08–09 | **Context** (economía, deferred) | tokens, search→bind |
+| 10 | **Action** variant (code-exec) | FS + sandbox didáctico |
+| 11–13 | Mapa profundo + **L/V** + **E** | blueprint, hooks, sandbox |
+| 14 | Ensamblá y scoreá Meng | capstone LangGraph |
+
+Cada notebook contesta: *¿qué caja del loop acabamos de reforzar?*
+
+---
+
+<!-- _class: section-title -->
 
 # S01 — Tool calling bajo el capó
 
@@ -104,9 +158,98 @@ Los schemas **consumen contexto** antes de la pregunta.
 
 ---
 
-# S01 · Demo (idea)
+# S01 · Demo: mismo chat, con y sin `tools=`
 
-Con tools, el template inserta JSON Schema en el prompt.
+Salida de `tokenizer.apply_chat_template` en notebook `01` (mismas `messages`).
+
+| | Longitud (chars) |
+|---|---|
+| **Sin tools** | 241 |
+| **Con tools** | 2498 |
+| **Delta** | +2257 |
+
+User idéntico. Con tools, el template mete `# Tools` / `<tools>` **en el system** antes de generar nada.  
+(En el notebook está el dump completo en una línea; acá lo partimos para poder leerlo.)
+
+---
+
+<!-- _class: prompt-readable -->
+
+# S01 · `=== PROMPT SIN tools ===`
+
+```text
+=== PROMPT SIN tools ===
+<|im_start|>system
+Sos un asistente útil. Usá las herramientas disponibles
+cuando necesites datos reales (clima o tipo de cambio).
+No inventes números.<|im_end|>
+<|im_start|>user
+¿Cuánto son 100 USD en euros?<|im_end|>
+<|im_start|>assistant
+=== fin ===
+```
+
+Solo system + user. **No hay schemas.**
+
+---
+
+<!-- _class: prompt-readable -->
+
+# S01 · `=== PROMPT CON tools ===` (estructura)
+
+Mismo system verbal + **bloque inyectado** (salida real del notebook, tipografiada):
+
+```text
+<|im_start|>system
+Sos un asistente útil. ... No inventes números.
+
+# Tools
+You may call one or more functions...
+... signatures within <tools></tools> ...
+<tools>
+  { convert_currency ... }      ← schema FX
+  { get_current_temperature }   ← schema clima
+  { get_temperature_date }      ← schema clima+fecha
+</tools>
+... devolver JSON dentro de <tool_call>...</tool_call>
+<|im_end|>
+<|im_start|>user
+¿Cuánto son 100 USD en euros?<|im_end|>
+```
+
+El user **no cambió**. Cambió el **system** (+2257 chars).
+
+---
+
+<!-- _class: prompt-readable -->
+
+# S01 · Un schema real del bloque `<tools>`
+
+`convert_currency` tal como queda en el prompt (pretty-print del JSON del notebook):
+
+```json
+{
+  "name": "convert_currency",
+  "description": "Convert ... Frankfurter API ... NOT weather.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "amount": { "type": "number" },
+      "from_currency": { "type": "string" },
+      "to_currency": { "type": "string" }
+    },
+    "required": ["amount", "from_currency", "to_currency"]
+  }
+}
+```
+
+Más dos schemas de clima en el mismo `<tools>`. Todo eso **ya está en contexto** antes del primer token.
+
+---
+
+# S01 · Después: el modelo propone, el host ejecuta
+
+Con ese prompt, la generación típica es un `<tool_call>` (no la respuesta final):
 
 ```text
 <tool_call>
@@ -115,9 +258,7 @@ Con tools, el template inserta JSON Schema en el prompt.
 </tool_call>
 ```
 
-Resultado reinyectado → respuesta natural:
-
-> 100 USD ≈ 92.58 EUR según la tasa actual.
+El host ejecuta → `role=tool` → nueva generación → p.ej. *100 USD ≈ 92.58 EUR*.
 
 ---
 
@@ -141,36 +282,97 @@ START → agent → (¿tool_calls?) → tools → agent → …
 
 Estado mínimo: `messages`, `step`, `max_steps`.
 
-LangGraph **no cambia** tool calling: aporta estado, routing y límites.
+LangGraph **no cambia** tool calling: aporta estado, routing y límites = primer **harness** visible.
 
 ---
 
-# S02 · Backend = adaptador
-
-| Backend | Rol |
-|---------|-----|
-| `openai` | API cloud |
-| `aws` / Bedrock | Claude vía AWS |
-| `local` | Qwen + template |
-
-El **grafo** permanece igual. El harness empieza a ser portable.
-
----
-
-# S02 · Demo
-
-Traza FX típica:
-
-1. Paso 1: `convert_currency(100, USD→EUR)`
-2. Paso 2: respuesta final ≈ 92.58 EUR
-
-Con `max_steps=1`:
+# S02 · Una vuelta = el loop Guo
 
 ```text
-max_steps=1 alcanzado → END
+Observation → Context → Model → Action → Verify → State → Loop
 ```
 
-(propuesta sin ejecutar, o corte controlado)
+| Etapa | En notebook `02` |
+|-------|------------------|
+| Observation | user, o resultados `role=tool` |
+| Context | **todo** `messages` (+ schemas) otra vez |
+| Model | nodo `agent` → texto y/o `tool_calls` |
+| Action | nodo `tools` ejecuta (host) |
+| Verify | casi vacío: solo `max_steps` |
+| State | append assistant + tool(s) |
+| Loop | vuelve a `agent` con prompt **más gordo** |
+
+---
+
+# S02 · El Context no se resetea
+
+Tras Action, el próximo Model ve el historial completo:
+
+```text
+system
+user
+assistant  tool_calls=[...]
+tool       name=convert_currency   ← resultado reinyectado
+tool       ...
+assistant  ← respuesta final (o más tools)
+```
+
+Sin ese transcript, el modelo **no** sabría qué devolvió la tool.  
+Por eso cada vuelta reenvía Observation anterior + State.
+
+---
+
+# S02 · Demo FX: tokens que crecen
+
+Traza real del notebook (`local`):
+
+```text
+######## agent step 1/6 ########
+prompt_tokens=660
+tool → convert_currency(100 USD→EUR) → converted=92.58
+
+######## agent step 2/6 ########
+prompt_tokens=782
+→ "100 USD son aproximadamente 92.58 euros..."
+(sin tool_calls → END)
+```
+
+**+122 tokens** entre vueltas: schemas + `tool_calls` + JSON de la tool ya van en Context.
+
+---
+
+# S02 · Varias tool_calls en un solo Model
+
+El modelo puede proponer **varias** llamadas en un mensaje. El host las corre (en este grafo, en un `for` — batch ≠ paralelo).
+
+Clima (notebook): 2 tools → Context salta **660 → 969**.
+
+Mixto (FX + 2 clima):
+
+```text
+assistant tools=['convert_currency',
+                 'get_current_temperature',
+                 'get_temperature_date']
+tool × 3
+prompt_tokens: 683 → 1123
+```
+
+Más Action ⇒ próximo Context **mucho** más caro.
+
+---
+
+# S02 · `max_steps` = Verify delgado
+
+Cuenta **pasos de Model** (`agent`), no cantidad de tools.
+
+```text
+######## agent step 1/1 ########
+assistant tool_calls=[convert_currency]
+(max_steps=1 alcanzado → END)
+```
+
+La tool quedó **propuesta** y no se ejecutó.  
+Eso es un freno de Loop, no validación de args/resultados → gap que llenan S03 / S12.
 
 ---
 
@@ -492,25 +694,18 @@ sin reenviar el payload crudo completo.
 
 ### Notebook `11`
 
----
-
-# S11 · Cuatro paradigmas (Guo)
-
-1. Prompt engineering
-2. Context / workflows
-3. **Harness engineering** ← foco de esta clase
-4. Agent-native training
+Ya vimos el mapa al inicio. Acá **medimos** qué tan completo está nuestro harness base.
 
 ---
 
-# S11 · Seis responsabilidades de runtime (Guo)
+# S11 · Completitud sobre el loop (Guo)
 
 ```text
 Observation → Context → Model → Action → Verify → State → Loop
 ```
 
-| Pieza | En la clase |
-|-------|-------------|
+| Pieza | En la clase (hasta acá) |
+|-------|-------------------------|
 | Observation | delgada |
 | Context | medio–fuerte (08–09) |
 | Control loop | fuerte (02) |
@@ -520,29 +715,16 @@ Observation → Context → Model → Action → Verify → State → Loop
 
 ---
 
-# S11 · Meng: `H = (E, T, C, S, L, V)`
+# S11 · Self-score Meng (demo)
 
-| Letra | Significado |
-|-------|-------------|
-| **E** | Execution / entorno |
-| **T** | Tool integration |
-| **C** | Context management |
-| **S** | State store |
-| **L** | Lifecycle / hooks |
-| **V** | Verification / evaluation |
-
-Checklist para **autoevaluar** cualquier harness (incluido el capstone).
-
----
-
-# S11 · Demo — score de ejemplo (base débil)
+Checklist `H = (E,T,C,S,L,V)` — ejemplo de harness **base débil**:
 
 ```text
 E=.5  T=1.0  C=.8  S=.2  L=.2  V=.1
 mean ≈ 0.47 / 1.00
 ```
 
-Mensaje: priorizar **L y V**; mantener **S** como gap explícito hasta stretch.
+Priorizar **L y V** (próximo notebook). **S** queda como gap explícito hasta stretch del capstone.
 
 ---
 
