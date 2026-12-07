@@ -9,6 +9,7 @@ from harness.hooks import (
     assert_result_has_keys,
     deny_tools_except,
     make_retry_on_error,
+    one_tool_call_per_turn,
 )
 
 __all__ = [
@@ -19,6 +20,7 @@ __all__ = [
     "deny_tools_except",
     "estimate_tokens",
     "make_retry_on_error",
+    "one_tool_call_per_turn",
     "score_harness",
     "tools_payload_chars",
     "tools_payload_json",

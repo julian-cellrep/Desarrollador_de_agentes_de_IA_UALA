@@ -74,6 +74,32 @@ def deny_tools_except(allowed: set[str]) -> BeforeTool:
     return _before
 
 
+def one_tool_call_per_turn(
+    state: AgentState,
+    assistant: dict[str, Any],
+) -> dict[str, Any]:
+    """after_model: el host deja como máximo una tool_call por turno de Model.
+
+    Evita que el modelo planee una cadena inventando montos en paralelo
+    (USD→EUR y EUR→GBP en el mismo mensaje). Las siguientes vueltas del
+    loop usan el `converted` real del role=tool anterior.
+    """
+    del state  # API estable de HookSet.after_model; no hace falta el state acá
+    tcs = assistant.get("tool_calls") or []
+    if len(tcs) <= 1:
+        return assistant
+    kept = tcs[:1]
+    dropped = [t.get("function", {}).get("name") for t in tcs[1:]]
+    kept_name = kept[0].get("function", {}).get("name")
+    print(
+        f"harness: one_tool_call_per_turn — keep {kept_name!r}, drop {dropped}",
+        flush=True,
+    )
+    out = dict(assistant)
+    out["tool_calls"] = kept
+    return out
+
+
 def assert_result_has_keys(tool_name: str, keys: set[str]) -> AfterTool:
     def _after(name: str, args: dict[str, Any], result: Any) -> Any:
         if name != tool_name:

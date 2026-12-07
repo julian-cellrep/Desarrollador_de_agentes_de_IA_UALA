@@ -20,7 +20,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 DEFAULT_MODEL_ID = "Qwen/Qwen2.5-7B-Instruct"
 # Suficiente para un tool call JSON o una respuesta corta; evitá 512 en demos locales.
-DEFAULT_MAX_NEW_TOKENS = 128
+DEFAULT_MAX_NEW_TOKENS = 1024
 
 
 def try_parse_tool_calls(content: str) -> dict[str, Any]:
