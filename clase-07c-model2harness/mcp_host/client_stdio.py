@@ -21,7 +21,7 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent  # clase-07-MCP (para importar `common` en el subproceso)
+ROOT = HERE.parent  # clase-07c-model2harness (para importar `common` en el subproceso)
 DEFAULT_SERVER = HERE / "server_stdio.py"
 
 

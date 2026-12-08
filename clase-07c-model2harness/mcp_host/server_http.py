@@ -3,7 +3,7 @@
 A diferencia del stdio, este proceso ya está levantado; el cliente HTTP
 solo se conecta a la URL. No lo spawnea el agente.
 
-  cd clase-07-MCP
+  cd clase-07c-model2harness
   python -m mcp_host.server_http
   # SSE endpoint: http://127.0.0.1:8765/sse
 """

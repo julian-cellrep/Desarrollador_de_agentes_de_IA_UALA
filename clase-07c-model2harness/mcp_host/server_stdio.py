@@ -3,7 +3,7 @@
 El cliente (`mcp_host.client_stdio` / notebook 04) lanza este proceso por stdio.
 No uses print() de debug en stdout: ahí viaja el JSON-RPC del protocolo.
 
-Correr desde `clase-07-MCP/` (para que `common` esté en el path):
+Correr desde `clase-07c-model2harness/` (para que `common` esté en el path):
   python -m mcp_host.server_stdio
 """
 

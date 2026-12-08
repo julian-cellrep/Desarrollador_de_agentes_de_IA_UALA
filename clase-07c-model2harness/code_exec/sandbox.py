@@ -21,7 +21,7 @@ def run_user_code(
     """Ejecuta `code` en un subprocess con cwd=jail.
 
     El código puede `import servers` y `from code_exec.runtime import call_mcp_tool`
-    si PYTHONPATH incluye la raíz de clase-07-MCP. Para demos locales sin MCP en el
+    si PYTHONPATH incluye la raíz de clase-07c-model2harness. Para demos locales sin MCP en el
     hijo, preferí inyectar resultados vía un script wrapper — ver notebook 10.
     """
     cwd = Path(cwd).resolve()

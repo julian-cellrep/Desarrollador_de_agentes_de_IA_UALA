@@ -28,7 +28,7 @@ Abrí el `.md` con la extensión Marp en VS Code/Cursor, o exportá a PDF/HTML d
 ## Layout de código
 
 ```text
-clase-07-MCP/
+clase-07c-model2harness/
   01-…14-*.ipynb
   path_setup.py          # sys.path helper para notebooks
   common/                # tools, registry, LLMs, LangGraph (+ hooks opcionales)
@@ -50,7 +50,7 @@ clase-07-MCP/
 ## Entorno
 
 ```bash
-conda env create -f clase-07-MCP/environment.yml
+conda env create -f clase-07c-model2harness/environment.yml
 conda activate clase-07-mcp
 # si el env ya existía:
 # pip install 'mcp>=1.2,<2'
@@ -59,7 +59,7 @@ conda activate clase-07-mcp
 O con pip:
 
 ```bash
-pip install -r clase-07-MCP/requirements.txt
+pip install -r clase-07c-model2harness/requirements.txt
 ```
 
 Para notebooks 02–05, 09, 12 y 14, elegí un backend LLM y configurá el `.env` de la raíz (ver `.env.example`):
@@ -78,14 +78,14 @@ BEDROCK_MODEL_ID_CLAUDE=global.anthropic.claude-sonnet-4-6
 Smoke test stdio (sin notebook):
 
 ```bash
-cd clase-07-MCP
+cd clase-07c-model2harness
 python -m mcp_host.client_stdio
 ```
 
 Server HTTP para el notebook 05 / lab Cursor (dejar corriendo en una terminal):
 
 ```bash
-cd clase-07-MCP
+cd clase-07c-model2harness
 python -m mcp_host.server_http
 # SSE: http://127.0.0.1:8765/sse
 ```
@@ -96,14 +96,14 @@ python -m mcp_host.server_http
 
 ## Cómo correr
 
-Abrí los notebooks desde `clase-07-MCP/` (o desde la raíz del repo: `path_setup` resuelve ambos casos):
+Abrí los notebooks desde `clase-07c-model2harness/` (o desde la raíz del repo: `path_setup` resuelve ambos casos):
 
 ```bash
-jupyter notebook clase-07-MCP/01-tool-calling-review.ipynb
+jupyter notebook clase-07c-model2harness/01-tool-calling-review.ipynb
 # ...
-jupyter notebook clase-07-MCP/12-verification-hooks.ipynb
-jupyter notebook clase-07-MCP/13-sandbox-concepts.ipynb
-jupyter notebook clase-07-MCP/14-harness-capstone.ipynb
+jupyter notebook clase-07c-model2harness/12-verification-hooks.ipynb
+jupyter notebook clase-07c-model2harness/13-sandbox-concepts.ipynb
+jupyter notebook clase-07c-model2harness/14-harness-capstone.ipynb
 ```
 
 
