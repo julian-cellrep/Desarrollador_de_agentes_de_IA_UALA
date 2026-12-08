@@ -12,8 +12,15 @@ style: |
   code { font-size: 0.85em; }
   table { font-size: 0.85em; }
   section.lead h1 { font-size: 48px; }
-  section.section-title { text-align: center; }
+  section.section-title {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
   section.section-title h1 { font-size: 44px; }
+  section.section-title h3 { font-weight: normal; }
   section.prompt-readable pre,
   section.prompt-readable code { font-size: 18px; line-height: 1.35; }
 ---
@@ -262,7 +269,7 @@ El host ejecuta → `role=tool` → nueva generación → p.ej. *100 USD ≈ 92.
 
 ---
 
-
+<!-- _class: section-title -->
 
 # S02 — LangGraph: automatizar el loop
 
@@ -376,7 +383,7 @@ Eso es un freno de Loop, no validación de args/resultados → gap que llenan S0
 
 ---
 
-
+<!-- _class: section-title -->
 
 # S03 — Registry y contracts
 
@@ -398,6 +405,25 @@ Versión in-process de `tools/list` + `tools/call`.
 
 ---
 
+# S03 · Una tool = un `ToolSpec`
+
+Contrato único en [`common/registry.py`](../common/registry.py):
+
+```python
+@dataclass
+class ToolSpec:
+    name: str
+    description: str
+    args_model: Type[BaseModel]  # → schema LLM + validación
+    fn: Callable[..., Any]       # implementación
+    tags: tuple[str, ...] = ()
+    timeout_s: float = 20.0
+```
+
+`ToolRegistry` registra specs → `list_openai_tools()` / `call()` con allowlist y errores estructurados.
+
+---
+
 # S03 · Demo
 
 Argumentos inválidos:
@@ -413,7 +439,7 @@ Sesión FX-only:
 
 ---
 
-
+<!-- _class: section-title -->
 
 # S04 — MCP stdio
 
@@ -453,7 +479,7 @@ run_tool = bridge.call
 
 ---
 
-
+<!-- _class: section-title -->
 
 # S05 — MCP HTTP / SSE
 
@@ -488,7 +514,7 @@ FX funciona · clima denegado (filtro = visibilidad **y** ejecución).
 
 ---
 
-
+<!-- _class: section-title -->
 
 # S06 — Host vs protocolo
 
@@ -536,7 +562,7 @@ El notebook + LangGraph **ya es un harness mínimo**. Cursor / Claude Code ocupa
 
 ---
 
-
+<!-- _class: section-title -->
 
 # S07 — Harnesses de producto
 
@@ -580,7 +606,7 @@ Misma idea (lifecycle / governance), distinto dueño y API.
 
 ---
 
-
+<!-- _class: section-title -->
 
 # S08 — Economía de contexto
 
@@ -614,7 +640,7 @@ Comparar en notebook:
 
 ---
 
-
+<!-- _class: section-title -->
 
 # S09 — Deferred tool binding
 
@@ -650,7 +676,7 @@ Escala mejor que inyectar el catálogo completo.
 
 ---
 
-
+<!-- _class: section-title -->
 
 # S10 — Code execution with MCP
 
@@ -688,17 +714,18 @@ sin reenviar el payload crudo completo.
 
 ---
 
-
+<!-- _class: section-title -->
 
 # S11 — Blueprint del harness
 
 ### Notebook `11`
 
-Ya vimos el mapa al inicio. Acá **medimos** qué tan completo está nuestro harness base.
-
 ---
 
 # S11 · Completitud sobre el loop (Guo)
+
+Ya vimos el mapa al inicio. Acá **medimos** qué tan completo está nuestro harness base.
+
 
 ```text
 Observation → Context → Model → Action → Verify → State → Loop
@@ -728,7 +755,7 @@ Priorizar **L y V** (próximo notebook). **S** queda como gap explícito hasta s
 
 ---
 
-
+<!-- _class: section-title -->
 
 # S12 — Verification hooks
 
@@ -775,7 +802,7 @@ Recordatorio: hooks de **producto** ≠ `HookSet` del curso (S07).
 
 ---
 
-
+<!-- _class: section-title -->
 
 # S13 — Sandbox (conceptos)
 
@@ -821,7 +848,7 @@ Quiz rápido:
 
 ---
 
-
+<!-- _class: section-title -->
 
 # S14 — Capstone: tu mini-harness
 
