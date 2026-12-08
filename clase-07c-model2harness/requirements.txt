@@ -13,3 +13,5 @@ boto3>=1.34.0
 python-dotenv>=1.0.0
 # MCP Python SDK v1 (FastMCP). v2 renombra APIs — pin hasta actualizar el notebook.
 mcp>=1.2,<2
+# Cursor SDK (notebook 07 — product harness from Python)
+cursor-sdk

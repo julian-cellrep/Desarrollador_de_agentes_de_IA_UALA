@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeMCPExecution": [
+      {
+        "command": ".cursor/hooks/log_before_mcp.py",
+        "timeout": 10
+      }
+    ]
+  }
+}

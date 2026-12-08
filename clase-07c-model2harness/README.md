@@ -16,7 +16,7 @@ Abrí el `.md` con la extensión Marp en VS Code/Cursor, o exportá a PDF/HTML d
 4. `04-mcp-client-server.ipynb` — **MCP stdio**: el cliente **lanza** un servidor; `tools/list` / `tools/call` alimentan el grafo.
 5. `05-mcp-http-sse.ipynb` — **MCP remoto HTTP/SSE**: server **ya levantado**; el cliente **conecta** a una URL, puede filtrar el catálogo.
 6. `06-host-vs-protocol.ipynb` — **Host / harness** vs protocolo MCP (quién decide la política).
-7. `07-product-harnesses.ipynb` — **Cursor** (lab) + Claude Code (tabla): MCP config, `AGENTS.md`, skills vs tools.
+7. `07-product-harnesses.ipynb` — **Cursor** (lab) + Claude Code (tabla) + **Cursor SDK** desde Python (`cursor_sdk_lab/`).
 8. `08-context-economics.ipynb` — Economía de contexto: skills + catálogos MCP; medir bloat vs filtro.
 9. `09-deferred-tool-binding.ipynb` — Progressive disclosure runnable: `search_tools` → `bind_tools` en LangGraph.
 10. `10-code-execution-mcp.ipynb` — Code execution with MCP (patrón Anthropic): tools como FS/código + sandbox didáctico.
@@ -35,6 +35,7 @@ clase-07c-model2harness/
   mcp_host/              # servers/clients MCP (no confundir con PyPI `mcp`)
   harness/               # context metrics, deferred, hooks, capstone rubric (08–14)
   code_exec/             # FS de tools + sandbox (10)
+  cursor_sdk_lab/        # cwd para Cursor SDK (AGENTS.md, skill, hooks) — notebook 07
 ```
 
 | Carpeta / archivo | Rol |
@@ -46,6 +47,7 @@ clase-07c-model2harness/
 | `mcp_host/client_http.py` | `MCPHttpBridge`: connect + filtro + bridge síncrono |
 | `harness/` | `context_metrics`, `DeferredToolHost`, `hooks`, `capstone_rubric` |
 | `code_exec/` | Generación `servers/*.py` + `run_with_inprocess_mcp` |
+| `cursor_sdk_lab/` | Mini-workspace SDK: skills + hooks de producto + `AGENTS.md` |
 
 ## Entorno
 
@@ -53,7 +55,14 @@ clase-07c-model2harness/
 conda env create -f clase-07c-model2harness/environment.yml
 conda activate clase-07-mcp
 # si el env ya existía:
-# pip install 'mcp>=1.2,<2'
+conda env update -f clase-07c-model2harness/environment.yml --prune
+# (incluye mcp y cursor-sdk para el notebook 07)
+```
+
+Para la sección SDK del notebook 07 necesitás además:
+
+```bash
+export CURSOR_API_KEY=cursor_...   # https://cursor.com/dashboard/integrations
 ```
 
 O con pip:

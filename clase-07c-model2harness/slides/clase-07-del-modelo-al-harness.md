@@ -11,6 +11,8 @@ style: |
   h2 { font-size: 34px; }
   code { font-size: 0.85em; }
   table { font-size: 0.85em; }
+  section.compact-table table { font-size: 0.62em; }
+  section.compact-table h1 { font-size: 34px; }
   section.lead h1 { font-size: 48px; }
   section.section-title {
     text-align: center;
@@ -463,6 +465,24 @@ Cliente (host)  ──stdio JSON-RPC──►  Server MCP
 
 ---
 
+# S04 · `ToolSpec` ↔ `@mcp.tool`
+
+Misma Action, distinto empaquetado: registro in-process vs server MCP.
+
+| `ToolSpec` / registry | FastMCP / MCP `Tool` |
+|-----------------------|----------------------|
+| `name` | `name=` / nombre de la fn |
+| `description` | docstring / `description=` |
+| `args_model` (Pydantic) | firma + types → `inputSchema` |
+| `fn` | cuerpo de `@mcp.tool` |
+| `tags` | **no** first-class → `meta={"tags": [...]}` |
+| `list_openai_tools()` / `call()` | `tools/list` / `tools/call` |
+| allowlist en registry | filtro en el **host** (`allowed_tools`) |
+
+El protocolo estandariza descubrimiento + llamada. Tags y allowlist siguen siendo **política del harness**.
+
+---
+
 # S04 · Demo
 
 ```text
@@ -664,15 +684,52 @@ La política es del **host**, no del modelo ni de MCP.
 
 ---
 
+<!-- _class: compact-table -->
+
+# S09 · Full catalog (desde el turno 0)
+
+Pregunta: “¿Cuánto son 25 USD en EUR?” · **2** llamadas al LLM.
+
+| Paso | Quién | Texto que va al LLM | Qué pasa |
+|------|-------|---------------------|----------|
+| 1 | LLM | **messages:** system + user · **tools=:** 3 schemas (`convert_currency`, clima ×2) | pide `convert_currency(25, USD, EUR)` |
+| 2 | Host | — | ejecuta FX |
+| 3 | LLM | **messages:** + assistant tool_call + tool `{converted, rate}` · **tools=:** otra vez los 3 | responde en texto |
+
+Cada llamada al LLM **re-paga** el catálogo completo.
+
+---
+
+<!-- _class: compact-table -->
+
+# S09 · Deferred start
+
+Misma pregunta · **4** llamadas al LLM · `tools=` dinámico.
+
+| Paso | Quién | Texto que va al LLM | Qué pasa |
+|------|-------|---------------------|----------|
+| 1 | LLM | **messages:** system (“catálogo no cargado”) + user · **tools=:** solo `search_tools`, `bind_tools` | pide `search_tools("currency")` |
+| 2 | Host | — | busca en el catálogo |
+| 3 | LLM | **messages:** + matches `{name, desc corta}` · **tools=:** siguen las 2 meta | pide `bind_tools(["convert_currency"])` |
+| 4 | Host | — | copia schema a `_bound` |
+| 5 | LLM | **messages:** + `{bound:…}` · **tools=:** meta + schema de `convert_currency` | llama `convert_currency(…)` |
+| 6 | Host | — | ejecuta FX |
+| 7 | LLM | **messages:** + tool `{converted, rate}` · **tools=:** meta + `convert_currency` | responde en texto |
+
+Más turnos, menos schemas por turno. Gana cuando el catálogo es grande.
+
+---
+
 # S09 · Demo (costo)
 
 ```text
-full catalog     → caro desde el turno 0
-deferred start   → barato (solo meta-tools)
+full catalog     → caro desde el turno 0 (N schemas × cada LLM call)
+deferred start   → barato al inicio (solo meta-tools)
 after bind       → subset real en contexto
 ```
 
-Escala mejor que inyectar el catálogo completo.
+Con N chico el deferred puede salir más caro (turnos extra).  
+Con N grande (p. ej. `inflate_catalog`) el full se hincha; el deferred casi no.
 
 ---
 
@@ -699,18 +756,147 @@ Complementa deferred binding: el “bind” pasa a ser leer/importar.
 # S10 · Demo
 
 ```python
-# script generado / explorado
-from servers.fx import convert_currency
-print(convert_currency(amount=100, ...))
+from servers import convert_currency, get_current_temperature
+
+fx = convert_currency(amount=10, from_currency="USD", to_currency="EUR")
+print({"converted": fx.get("converted"), "rate": fx.get("rate")})
 ```
 
-Stdout mínimo al modelo:
+Stdout mínimo al modelo — sin reenviar el payload crudo completo.
 
-```json
-{"converted": 92.58, "rate": 0.9258}
+---
+
+<!-- _class: compact-table -->
+
+# S10 · Prompt clásico (schemas en el LLM)
+
+Misma tarea (FX + un dato de clima) · resultados **enteros** vuelven al transcript.
+
+| Paso | Quién | Texto que va al LLM | Qué pasa |
+|------|-------|---------------------|----------|
+| 1 | LLM | **messages:** system + user · **tools=:** N schemas completos | pide `convert_currency(...)` (y/o clima) |
+| 2 | Host | — | ejecuta tool(s); payload crudo completo |
+| 3 | LLM | **messages:** + assistant tool_call(s) + tool `{…payload completo…}` · **tools=:** otra vez N | responde (o pide otra tool) |
+
+Cada tool result grande **re-entra** al contexto del modelo.
+
+---
+
+<!-- _class: compact-table -->
+
+# S10 · Code mode (`servers/` + exec)
+
+El “bind” es **import** / leer archivos. Las tools se llaman **fuera** del prompt.
+
+| Paso | Quién | Texto que va al LLM | Qué pasa |
+|------|-------|---------------------|----------|
+| 1 | LLM | **messages:** system + user · **tools=:** p. ej. `execute_code` / listar FS · **no** los N schemas | escribe Python (`from servers import …`) o explora `servers/` |
+| 2 | Host | — | corre el código: `import` → `call_mcp_tool` → MCP/tools; captura **stdout** |
+| 3 | LLM | **messages:** + stdout chico `{"converted":…,"rate":…}` (+ stderr si hubo) · **sin** payload crudo | responde en texto |
+
+Las llamadas MCP ocurren en el runtime (paso 2). Al modelo solo vuelve lo que el código **imprimió**.
+
+---
+
+# S10 · Dos costos (Anthropic)
+
+No es solo “muchas tools”. Hay **dos** maneras de hinchar el contexto:
+
+1. **Definiciones** — N schemas en `tools=` desde el turno 0  
+2. **Resultados intermedios** — el payload de una tool vuelve al LLM… y después el modelo lo **vuelve a escribir** como argumento de la siguiente
+
+Deferred (S09) ataca sobre todo (1).  
+Code mode (S10) ataca **(1) y (2)**.
+
+---
+
+# S10 · Ejemplo Drive → Salesforce
+
+Pedido del usuario:
+
+> “Bajá la transcripción de Drive y pegala en el lead de Salesforce.”
+
+Dos tools en cadena:
+
+```text
+gdrive.getDocument(documentId)
+        ↓  transcript largo
+salesforce.updateRecord(..., Notes: transcript)
 ```
 
-sin reenviar el payload crudo completo.
+El dato tiene que ir de A → B. La pregunta es: **¿pasa por el contexto del modelo?**
+
+---
+
+# S10 · Sin code mode · el LLM es el cable
+
+```text
+1. LLM  →  gdrive.getDocument(...)
+2. Host →  transcript completo  ──► entra al context window
+3. LLM  →  salesforce.updateRecord(Notes: "<todo el transcript otra vez>")
+4. Host →  escribe en Salesforce
+```
+
+El mismo texto atraviesa el modelo **dos veces**:
+
+- como **tool result** (paso 2)  
+- como **argumento** de la siguiente tool (paso 3)
+
+Reunión de ~2 h ≈ **+50k tokens** de más. Y más chance de error al “copiar”.
+
+---
+
+# S10 · Con code mode · el dato no re-entra
+
+El modelo escribe código; el runtime mueve el blob:
+
+```python
+transcript = (await gdrive.getDocument({ "documentId": "abc123" })).content
+await salesforce.updateRecord({
+    "objectType": "SalesMeeting",
+    "recordId": "...",
+    "data": { "Notes": transcript },
+})
+print("ok")  # lo único que vuelve al LLM
+```
+
+```text
+Drive  ──transcript──►  variable en el runtime  ──►  Salesforce
+                              ↑
+                         el LLM no lo reescribe
+```
+
+Al contexto solo llega un stdout chico (`ok` / un resumen).
+
+---
+
+# S10 · ¿Qué es la “duplicación”?
+
+No es que Drive guarde dos copias.
+
+Es **duplicación en el context window**: el mismo resultado intermedio aparece
+
+1. como salida de tool A, y  
+2. otra vez como input de tool B  
+
+…porque el modelo hace de **cable USB entre APIs**.
+
+Code mode saca ese cable: el dato vive en una variable; el LLM **orquesta**, no retransmite payloads.
+
+Mismo truco para filtrar: sheet de 10k filas → `filter` / `print` de 5 filas → el modelo solo ve 5.
+
+---
+
+# S10 · Costo (vs deferred)
+
+| | Deferred (S09) | Code mode (S10) |
+|--|----------------|-----------------|
+| Disclosure | `search` → `bind` schema | FS / `import` |
+| Filtrar / no duplicar results | débil (JSON entero al LLM) | fuerte (`print` / variables en runtime) |
+| Llamadas LLM | más turnos meta | suele 2 (escribir código → leer stdout) |
+| Riesgo | bajo | ejecutar código del modelo → sandbox real |
+
+S09 baja schemas. S10 además evita que resultados grandes **re-entren** al prompt.
 
 ---
 
