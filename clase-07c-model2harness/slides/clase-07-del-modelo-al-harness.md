@@ -987,6 +987,95 @@ S09 baja schemas. S10 además evita que resultados grandes **re-entren** al prom
 
 ---
 
+# S10 · Caso real: Claude Science (transcript)
+
+Sesión *Reproduce Paper Figures 5C y 5F* (OPERON / `claude-opus-5`).
+
+El harness **no** corrió en la nube: ejecutó tools **en la Mac local** vía `~/.claude-science/` (conda + workspace).
+
+| | |
+|--|--|
+| Tool calls | **243** (15 tools distintas) |
+| Duración / costo | ~11.4 h · ~US$31.58 |
+| Env principal | **`fig5`** (creada en la sesión) |
+
+Abajo: conteo de tools, paquetes del env y GB bajados a disco.
+
+---
+
+<!-- _class: compact-table -->
+
+# S10 · Tools used (by count)
+
+**243** llamadas · **15** tools
+
+| Count | % | Tool |
+|------:|----:|------|
+| 109 | 44.9% | `bash` |
+| 40 | 16.5% | `python` |
+| 29 | 11.9% | `edit_file` |
+| 19 | 7.8% | `wait_for_notification` |
+| 13 | 5.3% | `update_step_status` |
+| 8 | 3.3% | `repl` |
+| 6 | 2.5% | `read_file` |
+| 5 | 2.1% | `save_artifacts` |
+| 4 | 1.6% | `write_memory` |
+| 2 | 0.8% | `fetch_article_fulltext` |
+| 2 | 0.8% | `skill` (`pdf-explore`, `figure-style`) |
+| 2 | 0.8% | `manage_environments` |
+| 2 | 0.8% | `manage_packages` |
+| 1 | 0.4% | `list_compute` |
+| 1 | 0.4% | `generate_plan` |
+
+Dominan **bash + python**: el modelo orquesta; el runtime alinea FASTQ, hace tracks y plottea.
+
+---
+
+<!-- _class: compact-table -->
+
+# S10 · Environment used · key packages
+
+**Env:** `fig5` · `~/.claude-science/conda/envs/fig5` · Python **3.11.16** · **241** pkgs (~856 MB hoy)
+
+Creada con `manage_environments` (conda-forge + bioconda). También se usó el env compartido `python` (exploración).
+
+| Package | Version |
+|---|---|
+| python | 3.11.16 |
+| bowtie2 | 2.5.5 |
+| hisat2 | 2.2.3 |
+| samtools | 1.24 |
+| deeptools | 3.5.6 |
+| pygenometracks | 3.3 |
+| pybigwig | 0.3.25 |
+| pysam | 0.24.1 |
+| pandas | 3.0.5 |
+| matplotlib | 3.11.1 |
+| numpy | 2.4.6 |
+| requests | 2.34.2 |
+| pigz | 2.8 |
+
+---
+
+# S10 · How much was downloaded
+
+Datos bajados **a la máquina local** para armar las figuras:
+
+| Data | Size |
+|---|---|
+| FASTQ (plan, 48 SRRs) | **~57 GB** |
+| FASTQ observados mid-run | hasta **~37 GB** (44/48) |
+| hg38 (`hg38.fa`) | **~2.9 GB** |
+| GENCODE GTF | **~17 MB** |
+| Peak calls | **~36 MB** |
+| Caída de disco libre | **301 → 243 Gi ≈ 58 GB** |
+
+**Estimación total:** ~**50–60 GB** descargados/escritos (FASTQ + genoma + intermedios).
+
+El workspace del proyecto ya se limpió; queda sobre todo el env `fig5` (~0.86 GB) bajo `~/.claude-science`.
+
+---
+
 <!-- _class: section-title -->
 
 # S11 — Blueprint del harness
