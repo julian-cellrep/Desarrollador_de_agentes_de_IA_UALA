@@ -13,6 +13,11 @@ style: |
   table { font-size: 0.85em; }
   section.compact-table table { font-size: 0.62em; }
   section.compact-table h1 { font-size: 34px; }
+  section.dense-evidence { font-size: 20px; }
+  section.dense-evidence h1 { font-size: 32px; }
+  section.dense-evidence p,
+  section.dense-evidence li { font-size: 18px; line-height: 1.3; }
+  section.dense-evidence table { font-size: 0.72em; }
   section.lead h1 { font-size: 48px; }
   section.section-title {
     text-align: center;
@@ -50,6 +55,29 @@ agente = modelo + harness
 La fiabilidad sale de la **infraestructura de ejecución**: loop, contracts, Action, contexto, lifecycle y verificación.
 
 MCP es un **ladrillo** (Action estándar). El **edificio** es el harness.
+
+---
+
+<!-- _class: dense-evidence -->
+
+# ¿Por qué el harness? · evidencia
+
+Mismo modelo, distinto harness → gaps de **dos dígitos** (Guo et al. / SWE-agent).
+
+Los % = **task completion** (% de tareas resueltas), no accuracy de QA.  
+**Terminal-Bench:** termina la tarea y pasa el verificador. **SWE-bench:** el patch hace pasar todos los tests (`% Resolved` / pass@1).
+
+| Benchmark | Modelo fijo | Harness A → B | % tareas resueltas |
+|-----------|-------------|----------------|--------------------|
+| Terminal-Bench 2.0 | GPT-5.3-Codex | Terminus 2 → SageAgent | 64.7% → **78.4%** (+13.7) |
+| Terminal-Bench 2.0 | Claude Opus 4.6 | Claude Code → Meta-Harness | 58.0% → **76.4%** (+18.4) |
+| Terminal-Bench 2.0 | Gemini 3.1 Pro | Gemini CLI → TongAgents | 59.4% → **80.2%** (+20.8) |
+| SWE-bench | GPT-4 Turbo | RAG → SWE-agent (ACI) | 1.3% → **12.5%** |
+
+Contraste *scaling* (Guo): LLaMA 70B → 405B ≈ **4×** compute → **+~2–3 pp** en MMLU / GSM8K (conocimiento, no agentic).
+
+Cuello de botella agentic ≈ **runtime**, no solo tamaño del modelo.  
+(Leaderboards: correlación fuerte; no siempre ablación causal.)
 
 ---
 
@@ -1107,8 +1135,9 @@ Quiz rápido:
 
 | Ref | Publicación |
 |-----|-------------|
-| **Guo et al.** | *From Question Answering to Task Completion: A Survey on Agent System and Harness Design* (arXiv:2606.20683) — 4 paradigmas + 6 responsabilidades de runtime |
-| **Meng et al.** | *Agent Harness for Large Language Model Agents: A Survey* — checklist `H = (E,T,C,S,L,V)` |
+| **Guo et al.** | *From Question Answering to Task Completion…* (arXiv:2606.20683) — 4 paradigmas + 6 responsabilidades; evidencia modelo×harness (p.ej. Terminal-Bench 2.0) |
+| **Meng et al.** | *Agent Harness for Large Language Model Agents: A Survey* — checklist `H = (E,T,C,S,L,V)`; comportamiento = modelo–harness–entorno |
+| **SWE-agent** | Yang et al. — ACI con modelo fijo: ~12.5% SWE-bench vs ~1.3% RAG (GPT-4 Turbo) |
 | **Anthropic** | *Building effective agents* — workflows vs agents; routing / chaining / etc. |
 | **Anthropic** | *Code execution with MCP* — tools como FS/código; no duplicar resultados en el contexto |
 | **Anthropic** | *Writing effective tools for agents* — diseño de tools / ACI |
