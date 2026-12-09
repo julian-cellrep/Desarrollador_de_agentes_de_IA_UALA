@@ -96,7 +96,7 @@ Las **6 responsabilidades** de runtime de Guo = el loop de la slide anterior
 | **L** | Lifecycle / hooks | ¿Dónde podés intervenir? |
 | **V** | Verification | ¿Qué políticas aplicás? |
 
-Checklist del **capstone** (notebook 14). Hoy es el mapa; en S11 medimos gaps.
+Checklist del **capstone** (notebook 14, **opcional**). Hoy es el mapa; en S11 medimos gaps.
 
 ---
 
@@ -126,7 +126,7 @@ Un ladrillo del edificio — no el título de la clase.
 | 08–09 | **Context** (economía, deferred) | tokens, search→bind |
 | 10 | **Action** variant (code-exec) | FS + sandbox didáctico |
 | 11–13 | Mapa profundo + **L/V** + **E** | blueprint, hooks, sandbox |
-| 14 | Ensamblá y scoreá Meng | capstone LangGraph |
+| 14 | Ensamblá y scoreá Meng (**opcional**) | capstone LangGraph |
 
 Cada notebook contesta: *¿qué caja del loop acabamos de reforzar?*
 
@@ -594,11 +594,70 @@ El notebook + LangGraph **ya es un harness mínimo**. Cursor / Claude Code ocupa
 
 | Pieza | Qué es |
 |-------|--------|
-| `AGENTS.md` / rules | Convenciones → instrucciones |
-| Skills | Procedimientos reutilizables (casi nunca tools) |
-| MCP tools | Funciones tipadas ejecutables |
+| `AGENTS.md` / `CLAUDE.md` / rules | Convenciones → instrucciones de proyecto |
+| Skills (`SKILL.md`) | Procedimientos reutilizables (casi nunca tools) |
+| Tools built-in del harness | FS, shell, búsqueda, … (vienen con el producto/SDK) |
+| MCP tools | Funciones tipadas de **tus** servers |
 
 **Regla docente:** skills dicen *cómo trabajar*; tools hacen *acciones*.
+
+---
+
+# S07 · ¿Dónde entran los skills en el contexto?
+
+El host arma el prompt de **cada turno**. Vista simplificada:
+
+```text
+┌─ system / host ─────────────────────────────────────┐
+│  AGENTS.md / CLAUDE.md / rules                      │
+│  catálogo de skills: name + description  ← barato   │
+│  tools=  [built-in…] + [MCP schemas…]               │
+└─────────────────────────────────────────────────────┘
+┌─ messages (transcript) ─────────────────────────────┐
+│  user / assistant / tool results                    │
+│  (+ cuerpo de SKILL.md si se activó este turno)     │
+└─────────────────────────────────────────────────────┘
+```
+
+**No** van todos los `SKILL.md` enteros desde el turno 0.  
+Solo el **índice** (nombre + descripción) está siempre a mano.
+
+---
+
+# S07 · Carga dinámica de skills (por turno)
+
+Progressive disclosure (Cursor y Claude Code / Agent SDK):
+
+| Momento | Qué entra al contexto |
+|---------|------------------------|
+| Siempre | `name` + `description` de cada skill descubierto |
+| Cuando aplica | cuerpo de `SKILL.md` (automático, `/skill`, o tool `Skill`) |
+| Después | `references/` / archivos que el skill indica → vía Read |
+
+Cómo se “enciende” en un turno:
+
+1. El modelo ve el catálogo barato y decide que hace falta.  
+2. El host **inyecta** el cuerpo del skill (o Claude llama la tool `Skill`).  
+3. Turnos siguientes pueden seguir con ese procedimiento sin re-listar N skills enteros.
+
+Misma idea que deferred binding (S09): disclosure bajo demanda.
+
+---
+
+# S07 · Tools built-in del harness (no MCP)
+
+Además de MCP, el producto ya trae un catálogo propio. Lo esencial:
+
+| | **Cursor** (IDE / SDK) | **Claude Code** (CLI / Agent SDK) |
+|--|------------------------|-------------------------------------|
+| Leer / escribir | `Read`, `Write`, `StrReplace`/`Edit`, `Delete` | `Read`, `Write`, `Edit`, `NotebookEdit` |
+| Buscar | `Grep`, `Glob`, `SemanticSearch` | `Grep`, `Glob` (y a veces `LSP`) |
+| Shell | `Shell` | `Bash` (+ `PowerShell` en Windows) |
+| Skills | disclosure / `/skill` (índice + cuerpo) | tool **`Skill`** (+ List/Search skills en cloud) |
+| Extra típico | MCP inline o `.cursor/mcp.json` | `Agent` (subagentes), `AskUserQuestion`, Task* |
+
+MCP **suma** tools (`mcp__server__tool`).  
+Built-in = lo que el harness ya sabe hacer sin tu server.
 
 ---
 
@@ -1030,19 +1089,57 @@ Quiz rápido:
 
 - `--network=host` ≈ casi sin aislamiento de red  
 - Validar `converted` = **V**, no E  
-- Docker **no** es must del capstone (S14)
+- Docker **no** es must del capstone (S14, **opcional**)
 
 ---
 
 <!-- _class: section-title -->
 
-# S14 — Capstone: tu mini-harness
+# Bibliografía (referencias de la clase)
 
-### Notebook `14`
+### Lecturas detrás del mapa Guo / Meng, MCP y harnesses
 
 ---
 
-# S14 · Must (aprobar)
+<!-- _class: compact-table -->
+
+# Bibliografía · surveys y harness
+
+| Ref | Publicación |
+|-----|-------------|
+| **Guo et al.** | *From Question Answering to Task Completion: A Survey on Agent System and Harness Design* (arXiv:2606.20683) — 4 paradigmas + 6 responsabilidades de runtime |
+| **Meng et al.** | *Agent Harness for Large Language Model Agents: A Survey* — checklist `H = (E,T,C,S,L,V)` |
+| **Anthropic** | *Building effective agents* — workflows vs agents; routing / chaining / etc. |
+| **Anthropic** | *Code execution with MCP* — tools como FS/código; no duplicar resultados en el contexto |
+| **Anthropic** | *Writing effective tools for agents* — diseño de tools / ACI |
+
+---
+
+<!-- _class: compact-table -->
+
+# Bibliografía · protocolo, productos y loop
+
+| Ref | Publicación |
+|-----|-------------|
+| **MCP** | *Model Context Protocol* (spec + docs) — discovery / `tools/list` / `tools/call` |
+| **LangGraph** | Documentación LangChain/LangGraph — `StateGraph`, control loop |
+| **Cursor** | *Dynamic context discovery* + Agent Skills — progressive disclosure de skills |
+| **Claude Code / Agent SDK** | Docs Anthropic (tools, skills, hooks, MCP) — harness de producto programable |
+| **Yao et al.** | *ReAct* (2022) — Observation → Thought → Action (fondo del loop agent↔tools) |
+
+Links en notebooks `07`, `10`, `11` y en el README de la carpeta.
+
+---
+
+<!-- _class: section-title -->
+
+# S14 — Capstone: tu mini-harness (**opcional**)
+
+### Notebook `14` · no es obligatorio para aprobar la clase
+
+---
+
+# S14 · Must (si lo entregás)
 
 1. Control loop **LangGraph** (`max_steps`)
 2. Action con tools de la clase (MCP opcional)
@@ -1114,7 +1211,8 @@ El entregable de Clase 7 es el **scaffold**:
 modelo + harness → agente robusto
 ```
 
-**Próximo paso:** entregar notebook 14; la próxima clase profundiza el harness LangGraph.
+**Próximo paso:** notebooks 01–13 (y labs SDK).  
+S14 / notebook `14` es **opcional** (ensayo de mini-harness). La próxima clase profundiza LangGraph.
 
 ---
 
@@ -1127,6 +1225,7 @@ modelo + harness → agente robusto
 | S06–S07 | `06`–`07` host / producto |
 | S08–S10 | `08`–`10` contexto / code |
 | S11–S13 | `11`–`13` blueprint / V / sandbox |
-| S14 | `14` capstone |
+| Bibliografía | refs Guo / Meng / Anthropic / MCP / … |
+| S14 (**opcional**) | `14` capstone |
 
 Corridas con LLM: notebooks locales / `.env` — el deck usa demos **congeladas**.

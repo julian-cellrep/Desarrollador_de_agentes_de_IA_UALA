@@ -15,3 +15,5 @@ python-dotenv>=1.0.0
 mcp>=1.2,<2
 # Cursor SDK (notebook 07 — product harness from Python)
 cursor-sdk
+# Claude Agent SDK (notebook 07 — Claude Code harness from Python)
+claude-agent-sdk
