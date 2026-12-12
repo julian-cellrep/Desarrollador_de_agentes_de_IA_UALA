@@ -24,21 +24,21 @@ Se usa el mismo corpus en todos los laboratorios de la cursada, desde la Clase 3
 
 ## Sistema de tickets (herramientas del agente)
 
-Desde la Clase 7, el sistema deja de limitarse a responder (o decir "no sé") — cuando el RAG no encuentra evidencia suficiente, en vez de solo devolver un mensaje, **abre un ticket de soporte** automáticamente. Esa es, concretamente, la decisión "RAG vs. herramienta externa" que pide el checkpoint 8.
+Desde la Clase 7, el sistema deja de limitarse a responder (o decir "no sé") — cuando el RAG no encuentra evidencia suficiente, en vez de solo devolver un mensaje, **abre un ticket de soporte** automáticamente. Esa es, concretamente, la decisión "RAG vs. herramienta externa" de la Clase 8.
 
 Persistencia en **SQLite** (`tickets.db`, un archivo local — sin infraestructura externa, igual para toda la cohorte). Tabla mínima: `id`, `pregunta`, `contexto_recuperado` (qué trajo el RAG antes de fallar, aunque no haya alcanzado), `estado` (`abierto` / `escalado` / `resuelto`), `motivo_escalamiento`, `fecha_creacion`.
 
 Tres herramientas sobre esa tabla:
 
 1. **`crear_ticket(pregunta, contexto_recuperado)`** — se invoca automáticamente cuando el pipeline RAG no supera el umbral de evidencia (Clase 5-6). No requiere aprobación humana (solo registra, no actúa sobre nada externo).
-2. **`consultar_estado_ticket(ticket_id)`** — herramienta de **solo lectura**. Cubre el checkpoint 7 (herramienta externa con contrato de entrada/salida validado).
-3. **`escalar_ticket(ticket_id, motivo)`** — **modifica estado** (acción real, no solo lectura). Por eso es la que lleva el punto de **aprobación humana antes de ejecutar** del checkpoint 8.
+2. **`consultar_estado_ticket(ticket_id)`** — herramienta de **solo lectura**. Corresponde a la Clase 7 (herramienta externa con contrato de entrada/salida validado).
+3. **`escalar_ticket(ticket_id, motivo)`** — **modifica estado** (acción real, no solo lectura). Por eso es la que lleva el punto de **aprobación humana antes de ejecutar** de la Clase 8.
 
-## Checkpoints por clase
+## Referencias a las clases
 
-Cada laboratorio semanal agrega una pieza al mismo proyecto. Al final de cada clase el estudiante debe tener:
+Cada clase del programa cubre una pieza del mismo proyecto. Usá este mapa para ubicar el material:
 
-| Clase | Checkpoint esperado |
+| Clase | Contenido de referencia |
 |---|---|
 | 1 | Matriz de selección de modelos completada; TP presentado y entendido. |
 | 1 | Cliente funcional (`LLMClient`) para consumir un modelo generativo vía API, con manejo básico de errores y reintentos, funcionando con el proveedor que cada estudiante tenga disponible (no es obligatorio AWS Bedrock). |
@@ -63,4 +63,4 @@ Cada laboratorio semanal agrega una pieza al mismo proyecto. Al final de cada cl
 
 ## Requisitos de aprobación del TP
 
-Cumplir con el objetivo funcional (RAG + agente + despliegue), aprobar los checkpoints intermedios de cada clase, y exponer el trabajo final, conforme a los [requisitos de aprobación](../README.md#requisitos-de-aprobación) del programa.
+Cumplir con el objetivo funcional (RAG + agente + despliegue) apoyándose en el material de cada clase, y exponer el trabajo final, conforme a los [requisitos de aprobación](../README.md#requisitos-de-aprobación) del programa.
