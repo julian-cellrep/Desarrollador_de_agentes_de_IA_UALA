@@ -30,9 +30,9 @@ Persistencia en **SQLite** (`tickets.db`, un archivo local — sin infraestructu
 
 Tres herramientas sobre esa tabla:
 
-1. **`crear_ticket(pregunta, contexto_recuperado)`** — se invoca automáticamente cuando el pipeline RAG no supera el umbral de evidencia (Clase 5-6). No requiere aprobación humana (solo registra, no actúa sobre nada externo).
-2. **`consultar_estado_ticket(ticket_id)`** — herramienta de **solo lectura**. Corresponde a la Clase 7 (herramienta externa con contrato de entrada/salida validado).
-3. **`escalar_ticket(ticket_id, motivo)`** — **modifica estado** (acción real, no solo lectura). Por eso es la que lleva el punto de **aprobación humana antes de ejecutar** de la Clase 8.
+1. `crear_ticket(pregunta, contexto_recuperado)` — se invoca automáticamente cuando el pipeline RAG no supera el umbral de evidencia (Clase 5-6). No requiere aprobación humana (solo registra, no actúa sobre nada externo).
+2. `consultar_estado_ticket(ticket_id)` — herramienta de **solo lectura**. Corresponde a la Clase 7 (herramienta externa con contrato de entrada/salida validado).
+3. `escalar_ticket(ticket_id, motivo)` — **modifica estado** (acción real, no solo lectura). Por eso es la que lleva el punto de **aprobación humana antes de ejecutar** de la Clase 8.
 
 ## Referencias a las clases
 
@@ -63,4 +63,4 @@ Cada clase del programa cubre una pieza del mismo proyecto. Usá este mapa para 
 
 ## Requisitos de aprobación del TP
 
-Cumplir con el objetivo funcional (RAG + agente + despliegue) apoyándose en el material de cada clase, y exponer el trabajo final, conforme a los [requisitos de aprobación](../README.md#requisitos-de-aprobación) del programa.
+Cumplir con el objetivo funcional (RAG + agente + despliegue) apoyándose en el material de cada clase, y exponer el trabajo final.
