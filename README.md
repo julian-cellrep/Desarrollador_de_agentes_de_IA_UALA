@@ -54,6 +54,7 @@ El curso es **agnóstico de proveedor**: el objetivo es saber integrar cualquier
 - **Google** (Gemini).
 - **AWS Bedrock** como gateway multi-proveedor (incluye Claude, Cohere Embed, Llama, entre otros).
 - **Modelos abiertos locales** (Ollama), como alternativa sin costo de API para practicar.
+- **Open weights en GPU** (vLLM), para self-hosting con API OpenAI-compatible (Clase 8b).
 
 Alcanza con **una** credencial de algún proveedor para seguir los laboratorios. Ver [.env.example](.env.example) para la configuración. Las credenciales se cargan únicamente vía variables de entorno — nunca se hardcodean ni se suben al repositorio.
 
@@ -82,6 +83,9 @@ Diferencia chatbot/workflow/agente, diseño de herramientas con contratos valida
 
 ### Clase 8: Orquestación multi-agente, MCP, seguridad y cierre
 LangGraph para workflows con estado — de un agente a varios: patrones de **orquestación multi-agente** (supervisor/worker, planner-executor). Introducción a Model Context Protocol (clientes, servidores, herramientas, recursos). Seguridad específica de LLMs: prompt injection directa e indirecta, validación de entradas/salidas, autorización de herramientas, mínimo privilegio. Cierre del programa y espacio de consultas final.
+
+### Clase 8b: Modelos open weights y serving con vLLM *(complementaria)*
+Cuándo self-hostear open weights (costos, privacidad, control), break-even API vs GPU en AWS, instanciación con vLLM (Docker, `max-model-len`, KV-cache, cuantización) e integración vía API OpenAI-compatible. Medición y registro: `/metrics`, Prometheus y Grafana (TTFT, cola, uso de KV). Material en [`clase-08b-open-weights-vllm/`](clase-08b-open-weights-vllm/).
 
 ## Cuerpo docente
 
