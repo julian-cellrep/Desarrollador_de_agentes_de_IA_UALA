@@ -1,5 +1,5 @@
 # Stack de referencia: vLLM + Prometheus + Grafana
-# Requiere NVIDIA Container Toolkit en el host.
+# Default: Qwen/Qwen2.5-7B-Instruct (BF16, ~14–16 GB). Requiere NVIDIA Container Toolkit.
 #
 #   cp .env.example .env && docker compose up -d
 #
@@ -29,11 +29,9 @@ services:
               capabilities: [gpu]
     command:
       - --model
-      - ${VLLM_MODEL:-hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4}
+      - ${VLLM_MODEL:-Qwen/Qwen2.5-7B-Instruct}
       - --served-model-name
-      - ${VLLM_SERVED_NAME:-llama-3.1-8b}
-      - --quantization
-      - ${VLLM_QUANTIZATION:-awq}
+      - ${VLLM_SERVED_NAME:-qwen2.5-7b}
       - --max-model-len
       - ${VLLM_MAX_MODEL_LEN:-8192}
       - --gpu-memory-utilization

@@ -82,7 +82,7 @@ load_dotenv()  # raíz del repo o cwd
 
 VLLM_BASE_URL = os.getenv("VLLM_BASE_URL", "http://localhost:8000/v1")
 VLLM_API_KEY = os.getenv("VLLM_API_KEY", "changeme")
-VLLM_MODEL = os.getenv("VLLM_MODEL", "llama-3.1-8b")
+VLLM_MODEL = os.getenv("VLLM_MODEL", "qwen2.5-7b")
 
 print("base_url =", VLLM_BASE_URL)
 print("model    =", VLLM_MODEL)
@@ -99,18 +99,18 @@ Antes de costos: candidatos, licencia y si hay checkpoint cuantizado.
 code(
     """candidatos = [
     {
+        "id": "Qwen/Qwen2.5-7B-Instruct",
+        "licencia": "Apache-2.0",
+        "params": "7B",
+        "quant": "BF16 cabe en 24 GB; hay AWQ/GPTQ si se quiere más KV",
+        "notas": "Default de la clase y de la 7c; tool calling nativo",
+    },
+    {
         "id": "meta-llama/Llama-3.1-8B-Instruct",
         "licencia": "Llama Community License (revisar uso comercial)",
         "params": "8B",
         "quant": "hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4",
-        "notas": "Buen default didáctico; tool calling decente",
-    },
-    {
-        "id": "Qwen/Qwen2.5-7B-Instruct",
-        "licencia": "Apache-2.0",
-        "params": "7B",
-        "quant": "varios AWQ/GPTQ en HF",
-        "notas": "Licencia permisiva; útil en agentes",
+        "notas": "Alternativa; gated en HF; AWQ para más concurrencia en 24 GB",
     },
     {
         "id": "mistralai/Mistral-7B-Instruct-v0.3",

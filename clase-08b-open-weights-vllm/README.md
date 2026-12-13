@@ -14,7 +14,7 @@ Hasta acá el curso consumió modelos vía API (OpenAI, Anthropic, Bedrock). Est
 
 El programa da por sabidos Docker, APIs y CI/CD. Acá no se enseña “cómo levantar un contenedor”; se enseña **qué knobs importan para LLMs** (KV-cache, `max-model-len`, cuantización, continuous batching) y cómo decidir si self-hosting se justifica.
 
-Para la parte práctica de serving hace falta una máquina con GPU NVIDIA (local o EC2 `g5`/`g6`/`p4`/`p5`). Sin GPU se puede seguir el apunte y correr solo las celdas de costos y de cliente contra un endpoint remoto.
+Para la parte práctica de serving hace falta una máquina con GPU NVIDIA (local o EC2 `g5`/`g6`/`p4`/`p5`). El default es **Qwen2.5-7B-Instruct** (~14–16 GB BF16). Sin GPU se puede seguir el apunte y correr solo las celdas de costos y de cliente contra un endpoint remoto.
 
 ## Cómo correr el notebook
 
@@ -30,7 +30,7 @@ Variables útiles (ver también `.env.example` del repo):
 ```bash
 VLLM_BASE_URL=http://localhost:8000/v1
 VLLM_API_KEY=changeme
-VLLM_MODEL=llama-3.1-8b   # --served-model-name del servidor
+VLLM_MODEL=qwen2.5-7b   # --served-model-name del servidor (default: Qwen2.5-7B-Instruct)
 ```
 
 ## Cómo levantar el stack de demo (GPU)

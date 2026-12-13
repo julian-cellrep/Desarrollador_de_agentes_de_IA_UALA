@@ -2,12 +2,12 @@
 # Humo de latencia contra un endpoint OpenAI-compatible (vLLM).
 # Uso:
 #   VLLM_BASE_URL=http://localhost:8000/v1 VLLM_API_KEY=changeme \
-#   VLLM_MODEL=llama-3.1-8b ./scripts/bench_smoke.sh [N]
+#   VLLM_MODEL=qwen2.5-7b ./scripts/bench_smoke.sh [N]
 set -euo pipefail
 
 BASE_URL="${VLLM_BASE_URL:-http://localhost:8000/v1}"
 API_KEY="${VLLM_API_KEY:-changeme}"
-MODEL="${VLLM_MODEL:-llama-3.1-8b}"
+MODEL="${VLLM_MODEL:-qwen2.5-7b}"
 N="${1:-5}"
 
 echo "base_url=$BASE_URL model=$MODEL n=$N"

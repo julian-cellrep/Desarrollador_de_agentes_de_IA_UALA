@@ -90,7 +90,7 @@ Antes del costo, hay que fijar vocabulario. En la práctica se mezclan tres cosa
 Implicaciones para un agente:
 
 - **Calidad:** un 70B open weights bien servido puede acercarse a un modelo cerrado chico/mediano en muchas tareas; no asumás paridad con el frontier del proveedor.
-- **Tool calling / structured outputs:** no todos los open weights lo soportan igual; hay que validar con el mismo contrato Pydantic que ya usan en el curso.
+- **Tool calling / structured outputs:** no todos los open weights lo soportan igual; hay que validar con el mismo contrato Pydantic que ya usan en el curso. El default de esta clase es **Qwen2.5-7B-Instruct**: Apache-2.0, tool calling nativo, ~14–16 GB en BF16 (entra en una GPU de 24 GB con margen de KV) y es el mismo modelo local de la Clase 7c. Llama 3.1-8B queda como alternativa (licencia Meta; conviene AWQ en 24 GB si se quiere más concurrencia).
 - **Gobernanza:** self-hosting no elimina responsabilidad: sigue haciendo falta logging, filtros y controles de tools (Clases 7–8).
 
 > **▶ Práctica** — notebook, sección 1: listar 2–3 candidatos open weights para un agente de tickets y anotar licencia + tamaño + si hay checkpoint cuantizado (AWQ/GPTQ/FP8).
@@ -105,7 +105,7 @@ Implicaciones para un agente:
 2. **Privacidad y residencia de datos.** Prompts con PII, datos financieros o políticas internas no salen de la VPC.
 3. **Control de latencia y capacidad.** Fijás el SLA (TTFT p95, tokens/s) y el tamaño de cola; no dependés de rate limits ajenos.
 4. **Customización.** Fine-tuning, LoRA adapters, prompts de sistema largos con *prefix caching*, modelos de dominio.
-5. **Independencia de proveedor.** El cliente habla OpenAI-compatible: cambiar de Claude API a Llama en vLLM es cambiar `base_url` + modelo (si el contrato de tools aguanta).
+5. **Independencia de proveedor.** El cliente habla OpenAI-compatible: cambiar de Claude API a Qwen (o Llama) en vLLM es cambiar `base_url` + modelo (si el contrato de tools aguanta).
 
 ### 2.2 Razones para *no* self-hostear (todavía)
 
@@ -165,7 +165,7 @@ Supuestos didácticos (no son precios de contrato reales):
 - API de un modelo “bueno”: **$3 / MTok entrada**, **$15 / MTok salida** (orden Claude/GPT).
 - Mix de tráfico agente: 4k tokens in + 0.5k out por request → **~0.0195 USD/request**.
 - GPU: `g6.xlarge` a **$0.80/h** → **$576/mes** si corre 24×7.
-- Modelo self-hosted: Llama-3.1-8B-Instruct AWQ en esa GPU.
+- Modelo self-hosted: Qwen2.5-7B-Instruct (BF16) en esa GPU.
 
 Break-even en requests/mes:
 
@@ -233,16 +233,22 @@ docker run -d --name vllm \
   --shm-size=8g \
   -p 8000:8000 \
   -v ~/.cache/huggingface:/root/.cache/huggingface \
-  -e HUGGING_FACE_HUB_TOKEN \
   -e VLLM_API_KEY \
   vllm/vllm-openai:v0.8.5 \
-  --model hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4 \
-  --served-model-name llama-3.1-8b \
-  --quantization awq \
+  --model Qwen/Qwen2.5-7B-Instruct \
+  --served-model-name qwen2.5-7b \
   --max-model-len 8192 \
   --gpu-memory-utilization 0.90 \
   --enable-prefix-caching \
   --port 8000
+```
+
+Para Llama 3.1-8B cuantizado (alternativa; modelo gated, hace falta `HUGGING_FACE_HUB_TOKEN` y `--quantization awq`):
+
+```bash
+  --model hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4 \
+  --served-model-name llama-3.1-8b \
+  --quantization awq
 ```
 
 En AWS también podés usar las imágenes de **Deep Learning Containers** [3] (`public.ecr.aws/deep-learning-containers/vllm:server-cuda`) con los mismos flags.
@@ -308,7 +314,7 @@ client = OpenAI(
     api_key="changeme",  # VLLM_API_KEY
 )
 resp = client.chat.completions.create(
-    model="llama-3.1-8b",  # --served-model-name
+    model="qwen2.5-7b",  # --served-model-name
     messages=[
         {"role": "system", "content": "Sos un asistente de tickets."},
         {"role": "user", "content": "¿Cuál es el estado del ticket 42?"},
@@ -396,7 +402,7 @@ Usá un dataset **parecido al tráfico real** (largos de prompt de RAG/agente, n
 ### Laboratorio
 
 1. Completar la calculadora de break-even con un escenario realista de tu equipo (tokens/día, mix, modelo API de referencia).
-2. (Con GPU) Levantar `deploy/docker-compose.yml` con un 7B/8B cuantizado y un `--max-model-len` acorde a tu RAG.
+2. (Con GPU) Levantar `deploy/docker-compose.yml` (Qwen2.5-7B por defecto) y un `--max-model-len` acorde a tu RAG.
 3. Pegarle desde el notebook; registrar TTFT p50/p95 a 1 y a N requests concurrentes.
 4. Bajar `max-model-len` a la mitad y repetir: ¿subió la concurrencia sostenible? ¿cambió el KV usage?
 5. Escribir en ½ página: *¿self-hosting se justifica para este caso? ¿híbrido?*
