@@ -62,7 +62,115 @@ def reiniciar_tickets() -> list:
 def reset_conversation() -> None:
     st.session_state.messages = []
     st.session_state.claude_session_id = None
+    st.session_state.pending_crear = None
+    st.session_state.pending_escalar = None
 
+
+def _parse_jsonish(value: Any) -> Any:
+    if isinstance(value, (dict, list)):
+        return value
+    if not isinstance(value, str):
+        return value
+    text = value.strip()
+    if not text:
+        return value
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        return value
+
+
+def _unwrap_tool_result(result: Any) -> Any:
+    """Best-effort: MCP often wraps JSON in content[].text."""
+    data = _parse_jsonish(result)
+    if isinstance(data, list) and data:
+        first = data[0]
+        if isinstance(first, dict) and "text" in first:
+            return _parse_jsonish(first.get("text"))
+        return data
+    if isinstance(data, dict) and "content" in data:
+        return _unwrap_tool_result(data.get("content"))
+    return data
+
+
+def _tool_payload(tool: dict[str, Any], fallback_keys: tuple[str, ...]) -> dict[str, Any] | None:
+    payload = _unwrap_tool_result(tool.get("result"))
+    if isinstance(payload, dict):
+        return payload
+    inp = tool.get("input")
+    if isinstance(inp, dict) and any(inp.get(k) not in (None, "") for k in fallback_keys):
+        return {"ok": True, **inp}
+    return None
+
+
+def extract_crear_proposal(tools: list[dict[str, Any]] | None) -> dict[str, Any] | None:
+    """Si el agente llamó proponer_crear_ticket con ok, devolvemos el payload para la UI."""
+    for tool in tools or []:
+        name = str(tool.get("name") or "")
+        if "proponer_crear_ticket" not in name:
+            continue
+        payload = _tool_payload(tool, ("pregunta",))
+        if not isinstance(payload, dict) or payload.get("ok") is False:
+            continue
+        pregunta = " ".join(str(payload.get("pregunta") or "").split())
+        if not pregunta:
+            continue
+        return {
+            "pregunta": pregunta,
+            "contexto_recuperado": str(payload.get("contexto_recuperado") or ""),
+            "usuario": st.session_state.get("usuario", "ana"),
+        }
+    return None
+
+
+def extract_escalar_proposal(tools: list[dict[str, Any]] | None) -> dict[str, Any] | None:
+    """Si el agente llamó proponer_escalamiento con ok, devolvemos el payload para la UI."""
+    for tool in tools or []:
+        name = str(tool.get("name") or "")
+        if "proponer_escalamiento" not in name:
+            continue
+        payload = _tool_payload(tool, ("ticket_id", "motivo"))
+        if not isinstance(payload, dict) or payload.get("ok") is False:
+            continue
+        try:
+            ticket_id = int(payload.get("ticket_id"))
+        except (TypeError, ValueError):
+            continue
+        motivo = " ".join(str(payload.get("motivo") or "").split())
+        if ticket_id < 1 or not motivo:
+            continue
+        return {
+            "ticket_id": ticket_id,
+            "motivo": motivo,
+            "usuario": str(payload.get("usuario") or st.session_state.get("usuario", "ana")),
+            "estado_actual": payload.get("estado_actual"),
+        }
+    return None
+
+
+def _tickets_db():
+    if str(CLASE08) not in sys.path:
+        sys.path.insert(0, str(CLASE08))
+    import tickets_db
+
+    tickets_db.DB_PATH = str(DB_PATH)
+    os.environ["TICKETS_DB"] = str(DB_PATH)
+    return tickets_db
+
+
+def crear_ticket_desde_host(pregunta: str, contexto_recuperado: str, usuario: str) -> int:
+    """Escritura en la DB desde Streamlit (no vía MCP del agente)."""
+    tickets_db = _tickets_db()
+    normalizada = " ".join(pregunta.lower().split())
+    clave = tickets_db.clave_idempotencia(usuario, normalizada, "crear_ticket")
+    return tickets_db.crear_ticket(usuario, pregunta, contexto_recuperado, clave)
+
+
+def escalar_ticket_desde_host(ticket_id: int, motivo: str, usuario: str) -> dict[str, Any]:
+    """Escritura de escalamiento desde Streamlit (no vía MCP del agente)."""
+    tickets_db = _tickets_db()
+    clave = tickets_db.clave_idempotencia(usuario, ticket_id, motivo, "escalar")
+    return tickets_db.escalar_ticket(ticket_id, usuario, motivo, clave)
 
 def _truthy(name: str) -> bool:
     return (os.environ.get(name) or "").strip().lower() in ("1", "true", "yes", "on")
@@ -267,11 +375,21 @@ if "use_claude_md" not in st.session_state:
     st.session_state.use_claude_md = True
 if "use_skill" not in st.session_state:
     st.session_state.use_skill = True
+if "pending_crear" not in st.session_state:
+    st.session_state.pending_crear = None
+if "pending_escalar" not in st.session_state:
+    st.session_state.pending_escalar = None
 
 ensure_db()
 
 st.title("Soporte — Claude Agent SDK (08c)")
-st.caption("MCP + skill + hooks en `soporte_lab`.")
+st.caption(
+    "MCP + skill + hooks. Crear / escalar: el agente propone; Streamlit confirma y escribe en la DB."
+)
+
+# Escrituras sensibles: denegadas al agente; la UI confirma y escribe.
+os.environ["ALLOW_CREAR"] = "0"
+os.environ["ALLOW_ESCALAR"] = "0"
 
 with st.sidebar:
     st.header("Config")
@@ -280,13 +398,6 @@ with st.sidebar:
     if usuario != st.session_state.usuario:
         st.session_state.usuario = usuario
         reset_conversation()
-
-    allow = st.toggle(
-        "ALLOW_ESCALAR",
-        value=os.environ.get("ALLOW_ESCALAR", "").strip() in ("1", "true", "yes"),
-        help="Si está off, el hook deniega escalar_ticket (solo si CLAUDE.md/project está on).",
-    )
-    os.environ["ALLOW_ESCALAR"] = "1" if allow else "0"
 
     st.subheader("Instrucciones")
     use_claude_md = st.toggle(
@@ -338,8 +449,100 @@ for msg in st.session_state.messages:
         if msg["role"] == "assistant":
             render_tool_calls(msg.get("tools"))
 
+pending = st.session_state.get("pending_crear")
+if pending:
+    with st.container(border=True):
+        st.subheader("Confirmar creación de ticket")
+        st.markdown(f"**Usuario:** `{pending['usuario']}`")
+        st.markdown(f"**Pregunta:** {pending['pregunta']}")
+        if pending.get("contexto_recuperado"):
+            with st.expander("Contexto recuperado"):
+                st.write(pending["contexto_recuperado"])
+        c1, c2 = st.columns(2)
+        with c1:
+            if st.button("Sí, crear ticket", type="primary", use_container_width=True):
+                try:
+                    ticket_id = crear_ticket_desde_host(
+                        pending["pregunta"],
+                        pending.get("contexto_recuperado") or "",
+                        pending["usuario"],
+                    )
+                    st.session_state.pending_crear = None
+                    st.session_state.messages.append(
+                        {
+                            "role": "assistant",
+                            "content": (
+                                f"Ticket **#{ticket_id}** creado desde Streamlit "
+                                f"(host → `tickets_db`, sin MCP del agente)."
+                            ),
+                            "tools": [],
+                        }
+                    )
+                except Exception as exc:
+                    st.error(f"No se pudo crear: {exc}")
+                else:
+                    st.rerun()
+        with c2:
+            if st.button("Cancelar creación", use_container_width=True):
+                st.session_state.pending_crear = None
+                st.session_state.messages.append(
+                    {
+                        "role": "assistant",
+                        "content": "Creación de ticket cancelada por el humano.",
+                        "tools": [],
+                    }
+                )
+                st.rerun()
+
+pending_esc = st.session_state.get("pending_escalar")
+if pending_esc:
+    with st.container(border=True):
+        st.subheader("Confirmar escalamiento")
+        st.markdown(f"**Ticket:** `#{pending_esc['ticket_id']}` · usuario `{pending_esc['usuario']}`")
+        if pending_esc.get("estado_actual"):
+            st.markdown(f"**Estado actual:** `{pending_esc['estado_actual']}`")
+        st.markdown(f"**Motivo:** {pending_esc['motivo']}")
+        e1, e2 = st.columns(2)
+        with e1:
+            if st.button("Sí, escalar", type="primary", use_container_width=True):
+                try:
+                    result = escalar_ticket_desde_host(
+                        pending_esc["ticket_id"],
+                        pending_esc["motivo"],
+                        pending_esc["usuario"],
+                    )
+                    st.session_state.pending_escalar = None
+                    repetida = " (idempotente, ya estaba aplicado)" if result.get("repetida") else ""
+                    st.session_state.messages.append(
+                        {
+                            "role": "assistant",
+                            "content": (
+                                f"Ticket **#{result.get('ticket_id')}** escalado desde Streamlit "
+                                f"(estado `{result.get('estado')}`){repetida}."
+                            ),
+                            "tools": [],
+                        }
+                    )
+                except Exception as exc:
+                    st.error(f"No se pudo escalar: {exc}")
+                else:
+                    st.rerun()
+        with e2:
+            if st.button("Cancelar escalamiento", use_container_width=True):
+                st.session_state.pending_escalar = None
+                st.session_state.messages.append(
+                    {
+                        "role": "assistant",
+                        "content": "Escalamiento cancelado por el humano.",
+                        "tools": [],
+                    }
+                )
+                st.rerun()
+
 prompt = st.chat_input("Preguntá por docs o tickets…")
 if prompt:
+    st.session_state.pending_crear = None
+    st.session_state.pending_escalar = None
     st.session_state.messages.append({"role": "user", "content": prompt})
     with st.chat_message("user"):
         st.markdown(prompt)
@@ -362,4 +565,10 @@ if prompt:
     st.session_state.messages.append(
         {"role": "assistant", "content": reply, "tools": tools}
     )
+    crear = extract_crear_proposal(tools)
+    if crear:
+        st.session_state.pending_crear = crear
+    escalar = extract_escalar_proposal(tools)
+    if escalar:
+        st.session_state.pending_escalar = escalar
     st.rerun()

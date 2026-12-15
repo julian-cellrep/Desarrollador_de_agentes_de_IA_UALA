@@ -8,7 +8,8 @@ Asistente de soporte: documentación y tickets del usuario actual.
 |------|-----|
 | `buscar_documentacion` | Preguntas de contenido |
 | `consultar_estado_ticket` / `listar_mis_tickets` | Estado de tickets |
-| `crear_ticket` | Sin evidencia suficiente |
+| `proponer_crear_ticket` | Sin evidencia: propuesta; el host confirma y crea |
+| `crear_ticket` | Solo el host (hook lo deniega al agente) |
 | `proponer_escalamiento` | Pedidos de escalar (sin efectos) |
 | `escalar_ticket` | Solo con autorización del host |
 

@@ -18,7 +18,7 @@ En 08 ese flujo se declara en **LangGraph** y gana persistencia e interrupciones
 |-------|------------|------------------------------|
 | **MCP tools** | Action: docs toy + tickets | Tools / MCP read-only + nodos de escritura |
 | **Skill** (`soporte-tickets`) | Procedimiento de routing en lenguaje natural | Aristas + prompts de nodos |
-| **Hooks** (`.claude/settings.json` → `PreToolUse`) | Política: denegar `escalar_ticket` | `interrupt` + nodos `aprobar` / `escalar` |
+| **Hooks** (`.claude/settings.json` → `PreToolUse`) | Política: denegar `crear_ticket` / `escalar_ticket` al agente | `interrupt` + nodos `aprobar` / `escalar` |
 
 El modelo **nunca** “instala” MCP ni skills: el host inyecta schemas e instrucciones.  
 `CLAUDE.md` es el contexto fijo del project; el skill es el procedimiento on-demand.

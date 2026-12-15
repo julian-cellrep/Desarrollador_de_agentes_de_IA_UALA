@@ -54,9 +54,8 @@ Credenciales: **solo** el `.env` de esta carpeta (no hace falta el de la raíz d
 - Claude (una de las dos):
   - `ANTHROPIC_API_KEY`, o
   - `CLAUDE_CODE_USE_BEDROCK=1` + `AWS_REGION` (p.ej. `us-east-2`) y credenciales en `~/.aws`
-- `ALLOW_ESCALAR=1` (opcional) — deja pasar `escalar_ticket` (por defecto el hook lo deniega)
-
-En el sidebar del chat podés apagar `CLAUDE.md`/hooks y el skill para comparar.
+**Crear / escalar:** el agente propone (`proponer_crear_ticket` / `proponer_escalamiento`); Streamlit confirma y escribe con `tickets_db`. El hook deniega `crear_ticket` y `escalar_ticket` al agente.  
+En el sidebar podés apagar `CLAUDE.md`/hooks y el skill para comparar.
 
 ## Relación con el resto del curso
 

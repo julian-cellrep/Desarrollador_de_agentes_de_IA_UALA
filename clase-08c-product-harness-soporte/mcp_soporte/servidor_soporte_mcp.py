@@ -35,7 +35,8 @@ mcp = MCPServer(
     "soporte-curso",
     instructions=(
         "Soporte: documentación y tickets del usuario actual. "
-        "Para escalar: proponer_escalamiento primero; escalar_ticket solo si el host lo autoriza."
+        "Para abrir ticket: proponer_crear_ticket (el host confirma y crea). "
+        "Para escalar: proponer_escalamiento; escalar_ticket solo si el host lo autoriza."
     ),
 )
 
@@ -64,11 +65,27 @@ def listar_mis_tickets() -> list[dict]:
     return tickets_db.listar_tickets(USUARIO)
 
 
+@mcp.tool(annotations=SOLO_LECTURA)
+def proponer_crear_ticket(pregunta: str, contexto_recuperado: str = "") -> dict:
+    """Arma una propuesta de ticket nuevo sin guardarlo. El host (UI) confirma y crea."""
+    pregunta = " ".join((pregunta or "").split())
+    if not pregunta:
+        return {"ok": False, "error": "pregunta vacía"}
+    return {
+        "ok": True,
+        "accion": "crear_ticket",
+        "usuario": USUARIO,
+        "pregunta": pregunta,
+        "contexto_recuperado": contexto_recuperado or "",
+        "efecto": "el host puede abrir un ticket 'abierto' tras confirmación humana",
+    }
+
+
 @mcp.tool(annotations=ESCRITURA)
 def crear_ticket(pregunta: str, contexto_recuperado: str = "") -> dict:
-    """Abre un ticket cuando no hay evidencia documental suficiente.
+    """Abre un ticket. En 08c el chat Streamlit lo niega por hook: la creación la hace el host.
 
-    Idempotente por (usuario, pregunta). No uses esto para consultar un ticket existente.
+    Idempotente por (usuario, pregunta). No uses esto desde el agente; usá proponer_crear_ticket.
     """
     normalizada = " ".join(pregunta.lower().split())
     clave = tickets_db.clave_idempotencia(USUARIO, normalizada, "crear_ticket")
