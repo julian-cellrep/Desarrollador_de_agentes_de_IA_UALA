@@ -87,6 +87,9 @@ LangGraph para workflows con estado — de un agente a varios: patrones de **orq
 ### Clase 8b: Modelos open weights y serving con vLLM *(complementaria)*
 Cuándo self-hostear open weights (costos, privacidad, control), break-even API vs GPU en AWS, instanciación con vLLM (Docker, `max-model-len`, KV-cache, cuantización) e integración vía API OpenAI-compatible. Default didáctico: **Qwen2.5-7B-Instruct** (tools, Apache-2.0, cabe en 24 GB). Medición y registro: `/metrics`, Prometheus y Grafana (TTFT, cola, uso de KV). Material en [`clase-08b-open-weights-vllm/`](clase-08b-open-weights-vllm/).
 
+### Clase 8c: Mismo soporte en harness de producto *(complementaria)*
+El workflow de tickets (7a) en LangGraph (08) vs la misma intención con **Claude Agent SDK**: MCP + skill + hooks. Qué se gana (prototipo, ACI de producto) y qué se pierde (FSM, HITL durable, caminos enumerables). Material en [`clase-08c-product-harness-soporte/`](clase-08c-product-harness-soporte/) (notebook + chat Streamlit).
+
 ## Cuerpo docente
 
 **Carlos Selmo** — Ingeniero Electrónico (ITBA), Grupo de Electrónica Digital Aplicada (GEDA). Profesor adjunto en procesamiento de señales, bio-electrónica y sistemas digitales.

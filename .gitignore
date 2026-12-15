@@ -12,7 +12,8 @@ venv/
 *.egg-info/
 .DS_Store
 .vscode/
-.claude/
+# Solo el .claude de la raíz del repo (labs del curso versionan sus skills)
+/.claude/
 *.code-workspace
 
 # Material solo para el docente — no se distribuye a los alumnos

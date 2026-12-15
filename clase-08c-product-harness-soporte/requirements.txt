@@ -1,0 +1,9 @@
+python-dotenv>=1.0.0
+pydantic>=2.0
+jupyter
+ipykernel
+streamlit>=1.28
+# Reusa tickets_db de clase-08 (mismo esquema SQLite).
+claude-agent-sdk
+# MCP server stdio (mismo stack que clase-08):
+mcp[cli]>=2.3
