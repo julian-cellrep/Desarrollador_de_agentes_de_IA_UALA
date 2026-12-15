@@ -6,3 +6,4 @@ pydantic
 langgraph>=1.2
 langgraph-checkpoint-sqlite
 mcp[cli]>=2.3
+streamlit>=1.30.0
