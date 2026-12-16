@@ -107,9 +107,20 @@ def aplicar_resultado(result: dict, *, desde_resume: bool = False) -> None:
 def correr_turno(consulta: str) -> None:
     grafo = get_grafo()
     st.session_state.messages.append({"role": "user", "content": consulta})
+    # El host posee el diálogo: cada loop recibe el historial completo.
+    # (El checkpointer guarda EstadoSoporte del grafo, no sustituye esto.)
+    historial = [
+        {"role": m["role"], "content": m["content"]}
+        for m in st.session_state.messages
+        if m.get("role") in ("user", "assistant") and m.get("content")
+    ]
     with st.spinner("Ejecutando grafo…"):
         result = grafo.invoke(
-            {"consulta": consulta, "usuario": st.session_state.usuario},
+            {
+                "consulta": consulta,
+                "usuario": st.session_state.usuario,
+                "historial": historial,
+            },
             config_hilo(),
         )
     aplicar_resultado(result, desde_resume=False)
@@ -162,14 +173,15 @@ with st.sidebar:
 **Probá**
 1. *¿Qué es la Converse API?* → recuperar → generar
 2. *¿Cómo está mi ticket #1?* → consultar
-3. *Escalá el ticket #1 porque…* → interrupt → aprobar/editar/rechazar
+3. *Lo quiero escalar, hace mucho* → el historial aporta el #1 → interrupt
 """
     )
 
 st.title("Clase 08 — Chat con grafo LangGraph")
 st.caption(
     "El camino, el estado y el `interrupt` son el producto pedagógico. "
-    "El chat es solo el host."
+    "El chat es el host: en cada turno pasa `historial` completo al grafo "
+    "para que el modelo vea lo charlado en loops anteriores."
 )
 
 # Mensajes

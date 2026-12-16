@@ -5,7 +5,7 @@ La usan dos "interfaces" distintas sobre la misma lógica:
   - el servidor MCP (servidor_tickets_mcp.py), que corre en otro proceso.
 
 Por eso vive en un módulo aparte: la base de datos y las reglas de negocio no dependen
-de cómo se invoque la herramienta. Todas las escrituras son idempotentes (Clase 9, §8).
+de cómo se invoque la herramienta. Todas las escrituras son idempotentes (Clase 7a, §8).
 """
 import hashlib
 import json
@@ -123,7 +123,7 @@ def listar_tickets(usuario: str) -> list[dict]:
 # ----------------------------------------------------------------------------- escritura
 
 def crear_ticket(usuario: str, pregunta: str, contexto_recuperado: str, clave: str) -> int:
-    """Escritura idempotente (Clase 9): misma clave -> mismo ticket."""
+    """Escritura idempotente (Clase 7a): misma clave -> mismo ticket."""
     h = huella(usuario=usuario, pregunta=pregunta)
     con = conectar()
     try:

@@ -5,7 +5,7 @@ Se lanza como subproceso del host por stdio:
     TICKETS_USUARIO=ana python servidor_tickets_mcp.py
 
 El usuario lo fija el HOST al lanzar el proceso (variable de entorno), nunca el modelo:
-la autorización no depende de los argumentos que emita el LLM (Clase 9, §9).
+la autorización no depende de los argumentos que emita el LLM (Clase 7a, §9).
 
 Expone solo LECTURA: las escrituras sensibles (escalar_ticket) quedan del lado del host,
 detrás de la aprobación humana del grafo de LangGraph.

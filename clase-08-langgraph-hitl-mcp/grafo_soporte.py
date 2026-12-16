@@ -142,6 +142,9 @@ def recuperar(consulta: str, k: int = 3) -> list[dict]:
 class EstadoSoporte(TypedDict, total=False):
     consulta: str
     usuario: str
+    # Historial del chat (lo arma el host). No es memoria del checkpointer:
+    # cada invoke lo vuelve a pasar completo para que el LLM vea turnos previos.
+    historial: list[dict]  # [{"role": "user"|"assistant", "content": str}, ...]
     intencion: str
     chunks: list[dict]
     respuesta: str
@@ -154,6 +157,41 @@ class EstadoSoporte(TypedDict, total=False):
 
 def evento(nodo: str, **detalle) -> dict:
     return {"auditoria": [{"nodo": nodo, "ts": tdb.ahora()[11:23], **detalle}]}
+
+
+def mensajes_bedrock(estado: EstadoSoporte) -> list[dict]:
+    """Convierte `historial` (+ `consulta`) al formato de Bedrock Converse.
+
+    El grafo en sí no acumula el diálogo: el host (Streamlit) lo envía en cada turno.
+    Así 'escalá ese ticket' puede resolver el número mencionado antes.
+    """
+    hist = estado.get("historial") or []
+    out: list[dict] = []
+    for m in hist:
+        role = m.get("role")
+        if role not in ("user", "assistant"):
+            continue
+        text = (m.get("content") or "").strip()
+        if not text:
+            continue
+        if out and out[-1]["role"] == role:
+            prev = out[-1]["content"][0]["text"]
+            out[-1]["content"][0]["text"] = f"{prev}\n{text}"
+        else:
+            out.append({"role": role, "content": [{"text": text}]})
+    consulta = (estado.get("consulta") or "").strip()
+    if consulta:
+        if out and out[-1]["role"] == "user":
+            # El host suele incluir ya el último user en historial; no duplicar.
+            if out[-1]["content"][0]["text"].strip() != consulta:
+                out[-1]["content"][0]["text"] = consulta
+        else:
+            out.append({"role": "user", "content": [{"text": consulta}]})
+    if not out:
+        out = [{"role": "user", "content": [{"text": consulta or "(vacío)"}]}]
+    if out[0]["role"] != "user":
+        out.insert(0, {"role": "user", "content": [{"text": "(inicio de conversación)"}]})
+    return out
 
 
 POLITICA_REINTENTOS = RetryPolicy(
@@ -200,7 +238,16 @@ TOOL_ROUTER = {
 def nodo_clasificar(estado: EstadoSoporte) -> dict:
     resp = llamar_modelo(
         modelId=MODEL_ID,
-        messages=[{"role": "user", "content": [{"text": estado["consulta"]}]}],
+        messages=mensajes_bedrock(estado),
+        system=[
+            {
+                "text": (
+                    "Clasificá la intención del último mensaje del usuario. "
+                    "Usá el historial solo para desambiguar (p.ej. 'escalalo' "
+                    "refiere a un ticket ya mencionado)."
+                )
+            }
+        ],
         toolConfig=TOOL_ROUTER,
         inferenceConfig={"temperature": 0, "maxTokens": 100},
     )
@@ -325,13 +372,20 @@ TOOL_CONSULTAR = {
 
 
 def nodo_consultar(estado: EstadoSoporte) -> dict:
-    messages = [{"role": "user", "content": [{"text": estado["consulta"]}]}]
+    messages = mensajes_bedrock(estado)
     for paso in range(1, 5):
         resp = llamar_modelo(
             modelId=MODEL_ID,
             messages=messages,
             toolConfig=TOOL_CONSULTAR,
-            system=[{"text": "Respondé en español, breve. Si no hay número de ticket, pedilo."}],
+            system=[
+                {
+                    "text": (
+                        "Respondé en español, breve. Podés usar números de ticket "
+                        "mencionados en el historial. Si aún no hay número, pedilo."
+                    )
+                }
+            ],
             inferenceConfig={"temperature": 0, "maxTokens": 400},
         )
         messages.append(resp["output"]["message"])
@@ -401,7 +455,17 @@ TOOL_PROPONER = {
 def nodo_preparar_escalamiento(estado: EstadoSoporte) -> dict:
     resp = llamar_modelo(
         modelId=MODEL_ID,
-        messages=[{"role": "user", "content": [{"text": estado["consulta"]}]}],
+        messages=mensajes_bedrock(estado),
+        system=[
+            {
+                "text": (
+                    "Extraé ticket_id y motivo para escalar. Si el usuario dice "
+                    "'ese' / 'el de antes' / 'lo quiero escalar', usá el ticket "
+                    "del historial. El motivo puede inferirse del pedido actual "
+                    "o de lo charlado (mín. 10 caracteres)."
+                )
+            }
+        ],
         toolConfig=TOOL_PROPONER,
         inferenceConfig={"temperature": 0, "maxTokens": 200},
     )
@@ -604,6 +668,11 @@ def estado_publico(values: dict[str, Any] | None) -> dict[str, Any]:
         "respuesta",
     )
     out = {k: values.get(k) for k in keys if k in values}
+    hist = values.get("historial") or []
+    out["historial"] = {
+        "mensajes": len(hist),
+        "ultimos": hist[-4:],  # compacto para la UI
+    }
     chunks = values.get("chunks") or []
     out["chunks"] = [
         {"chunk_id": c.get("chunk_id"), "distancia": c.get("distancia"), "texto": c.get("texto")}

@@ -20,7 +20,7 @@
 > | 9. API directa vs. tool calling vs. MCP; frameworks | §6.6–6.7 y §7 |
 > | 10. Laboratorio | §8 |
 >
-> **Prerrequisito:** este apunte da por sabidos el router, el loop de herramientas, la idempotencia y el "diputado confundido" del [apunte de la Clase 9](../clase-09-herramientas-workflows-agenticos/apunte.md).
+> **Prerrequisito:** este apunte da por sabidos el router, el loop de herramientas, la idempotencia y el "diputado confundido" del [apunte de la Clase 7a](../clase-07a-herramientas-workflows-agenticos/apunte.md).
 
 ---
 
@@ -32,7 +32,7 @@ La clase cubre tres temas que vienen de tradiciones distintas, y el apunte se ap
 
 **[1] LangChain. *Documentación de LangGraph*: Overview, Graph API, Persistence, Interrupts, Durable execution (versión 1.x).** https://docs.langchain.com/oss/python/langgraph/overview — https://docs.langchain.com/oss/python/langgraph/graph-api — https://docs.langchain.com/oss/python/langgraph/persistence — https://docs.langchain.com/oss/python/langgraph/interrupts — https://docs.langchain.com/oss/python/langgraph/durable-execution
 - *Qué contiene:* LangGraph se define como un framework de orquestación "de bajo nivel" para agentes con estado y de larga duración, centrado en ejecución durable, streaming y human-in-the-loop, sin imponer prompts ni arquitectura de agente. La Graph API define estado, nodos, aristas y *reducers*, y ejecuta el grafo por pasaje de mensajes "al estilo de Pregel", en *super-steps*. Persistence describe los *checkpointers* (estado por hilo de conversación: continuidad, human-in-the-loop, *time travel*, tolerancia a fallas) y los *stores* (memoria de largo plazo, entre hilos). Interrupts documenta `interrupt()` y `Command(resume=...)`, con una regla crítica: **al reanudar, el nodo se ejecuta otra vez desde el principio**.
-- *Por qué está:* es la fuente primaria de todo lo que se implementa en la clase (§1–5). La regla de re-ejecución conecta directamente con la idempotencia de la Clase 9 y es el error más común al implementar aprobaciones humanas (§5.5). Lectura obligatoria: la página *Interrupts*.
+- *Por qué está:* es la fuente primaria de todo lo que se implementa en la clase (§1–5). La regla de re-ejecución conecta directamente con la idempotencia de la Clase 7a y es el error más común al implementar aprobaciones humanas (§5.5). Lectura obligatoria: la página *Interrupts*.
 
 **[2] 📄 Malewicz, G., Austern, M. H., Bik, A. J. C., Dehnert, J. C., Horn, I., Leiser, N. & Czajkowski, G. (2010). *Pregel: A System for Large-Scale Graph Processing*. SIGMOD 2010.** — `2010_malewicz_pregel.pdf`
 - *Qué contiene:* el sistema de Google para procesar grafos enormes. El cómputo avanza en *super-steps* sincronizados (modelo BSP de Valiant): en cada uno, todos los vértices activos ejecutan la misma función en paralelo, leen los mensajes del paso anterior y envían mensajes para el siguiente. El cómputo termina cuando todos los vértices "votan" detenerse y no quedan mensajes en tránsito.
@@ -55,7 +55,7 @@ La clase cubre tres temas que vienen de tradiciones distintas, y el apunte se ap
 - *Por qué está:* da ejes útiles para la comparación entre frameworks (§7). **Advertencia de sesgo:** el autor es el creador de LangChain/LangGraph; se usa por sus ejes de análisis, no por sus conclusiones sobre qué framework elegir.
 
 **[7] Schluntz, E. & Zhang, B. (2024). *Building effective agents*. Anthropic Engineering.** https://www.anthropic.com/engineering/building-effective-agents
-- *Qué contiene:* (ver apunte de la Clase 9) incluye una recomendación explícita sobre frameworks: facilitan empezar, pero agregan capas que ocultan prompts y respuestas; conviene empezar con llamadas directas y, si se usa un framework, entender el código que corre debajo.
+- *Qué contiene:* (ver apunte de la Clase 7a) incluye una recomendación explícita sobre frameworks: facilitan empezar, pero agregan capas que ocultan prompts y respuestas; conviene empezar con llamadas directas y, si se usa un framework, entender el código que corre debajo.
 - *Por qué está:* es el contrapeso de [6] en la discusión "¿cuándo usar un framework?" (§1.1, §7).
 
 ### Automatización y supervisión humana
@@ -104,7 +104,7 @@ La clase cubre tres temas que vienen de tradiciones distintas, y el apunte se ap
 
 **[18] Model Context Protocol. *Security Best Practices*.** https://modelcontextprotocol.io/specification/latest/basic/security_best_practices
 - *Qué contiene:* ataques específicos de MCP y sus mitigaciones: *confused deputy* en servidores proxy con OAuth, *token passthrough* (reenviar tokens del cliente a APIs de terceros), SSRF, compromiso de servidores locales.
-- *Por qué está:* muestra que el diputado confundido de la Clase 9 reaparece a nivel de protocolo (§6.8).
+- *Por qué está:* muestra que el diputado confundido de la Clase 7a reaparece a nivel de protocolo (§6.8).
 
 **[19] Model Context Protocol. *Python SDK* (paquete `mcp`, v2.x).** https://github.com/modelcontextprotocol/python-sdk
 - *Qué contiene:* SDK oficial para construir servidores y clientes MCP en Python, con decoradores para declarar herramientas y recursos a partir de funciones tipadas, y soporte de los transportes estándar. En la v2 la clase del servidor se llama `MCPServer` (en la v1 era `FastMCP`) y requiere Python 3.11+.
@@ -128,7 +128,7 @@ La clase cubre tres temas que vienen de tradiciones distintas, y el apunte se ap
 
 **[24] Beurer-Kellner, L. & Fischer, M. (2025). *MCP Security Notification: Tool Poisoning Attacks*. Invariant Labs.** https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks
 - *Qué contiene:* demuestra tres ataques: **tool poisoning** (instrucciones maliciosas ocultas en la descripción de una herramienta, que el usuario no ve pero el modelo sí), **rug pull** (el servidor cambia la descripción después de que el usuario la aprobó) y **shadowing** (un servidor malicioso altera cómo el agente usa las herramientas de *otro* servidor).
-- *Por qué está:* son los ataques característicos de MCP, distintos de la inyección vía documentos de la Clase 9 (§6.8). Lectura recomendada.
+- *Por qué está:* son los ataques característicos de MCP, distintos de la inyección vía documentos de la Clase 7a (§6.8). Lectura recomendada.
 
 **[25] Willison, S. (2025). *The lethal trifecta for AI agents: private data, untrusted content, and external communication*.** https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/
 - *Qué contiene:* si un agente combina acceso a datos privados, exposición a contenido no confiable y capacidad de comunicarse con el exterior, un atacante puede inducirlo a exfiltrar datos; la única defensa robusta es no combinar las tres.
@@ -181,7 +181,7 @@ La clase cubre tres temas que vienen de tradiciones distintas, y el apunte se ap
 - *Por qué está:* es la base del patrón "planificar y después ejecutar", que además de eficiencia aporta seguridad: el plan se fija antes de leer contenido no confiable [26] (§6.8). Complementaria.
 
 **[37] Hardy, N. (1988). *The Confused Deputy (or why capabilities might have been invented)*. ACM SIGOPS Operating Systems Review, 22(4), 36–38.**
-- *Qué contiene:* (ver apunte de la Clase 9).
+- *Qué contiene:* (ver apunte de la Clase 7a).
 - *Por qué está:* el problema reaparece en MCP a nivel de servidores con credenciales delegadas (§6.8).
 
 ---
@@ -190,7 +190,7 @@ La clase cubre tres temas que vienen de tradiciones distintas, y el apunte se ap
 
 ### 1.1 ¿Por qué un framework ahora?
 
-En la Clase 9 escribimos el workflow como funciones de Python: el estado vivía en variables locales y las transiciones en `if/else`. Eso alcanza mientras el flujo empieza y termina en una sola llamada. Deja de alcanzar cuando el flujo tiene que **pausarse** — esperar horas a que un humano apruebe —, **sobrevivir a una caída** del proceso, o **retomarse** desde otro servidor. Para eso hacen falta tres cosas que no teníamos:
+En la Clase 7a escribimos el workflow como funciones de Python: el estado vivía en variables locales y las transiciones en `if/else`. Eso alcanza mientras el flujo empieza y termina en una sola llamada. Deja de alcanzar cuando el flujo tiene que **pausarse** — esperar horas a que un humano apruebe —, **sobrevivir a una caída** del proceso, o **retomarse** desde otro servidor. Para eso hacen falta tres cosas que no teníamos:
 
 1. un **estado explícito y serializable** (no variables locales),
 2. **persistencia** de ese estado en cada paso,
@@ -207,7 +207,7 @@ LangGraph [1] se define justamente como un framework de orquestación "de bajo n
 | **Arista** | Transición fija de un nodo a otro | `recuperar → decidir` |
 | **Arista condicional** | Una función `estado → nombre del próximo nodo` | El router: según la intención |
 
-Es exactamente la máquina de estados de la Clase 9 (apunte §6.1), ahora **declarada** en vez de implícita en el flujo de control de Python.
+Es exactamente la máquina de estados de la Clase 7a (apunte §6.1), ahora **declarada** en vez de implícita en el flujo de control de Python.
 
 ### 1.3 El grafo del TP
 
@@ -295,7 +295,7 @@ MemGPT [35] lleva la idea más lejos: el agente mueve información entre el cont
 
 ### 3.3 Ejecución durable y efectos
 
-La persistencia por checkpoints es una forma de **ejecución durable** [5]: el programa sobrevive a caídas porque su estado se guarda en cada paso. La consecuencia, común a todos los sistemas de este tipo, es que **un paso puede ejecutarse más de una vez**: si el proceso cae *después* de que un nodo tuvo un efecto externo (crear un ticket) pero *antes* del checkpoint, al reanudar el nodo corre de nuevo. Es exactamente la semántica *at-least-once* de la Clase 9 (apunte §8.1), y la solución es la misma: **los efectos externos de cada nodo tienen que ser idempotentes.**
+La persistencia por checkpoints es una forma de **ejecución durable** [5]: el programa sobrevive a caídas porque su estado se guarda en cada paso. La consecuencia, común a todos los sistemas de este tipo, es que **un paso puede ejecutarse más de una vez**: si el proceso cae *después* de que un nodo tuvo un efecto externo (crear un ticket) pero *antes* del checkpoint, al reanudar el nodo corre de nuevo. Es exactamente la semántica *at-least-once* de la Clase 7a (apunte §8.1), y la solución es la misma: **los efectos externos de cada nodo tienen que ser idempotentes.**
 
 ---
 
@@ -305,7 +305,7 @@ La persistencia por checkpoints es una forma de **ejecución durable** [5]: el p
 
 | Falla | Estrategia | Ejemplo |
 |---|---|---|
-| Transitoria (throttling, timeout) | **Reintento** con backoff del nodo (Clase 9) | La llamada al modelo dentro de `generar` |
+| Transitoria (throttling, timeout) | **Reintento** con backoff del nodo (Clase 7a) | La llamada al modelo dentro de `generar` |
 | Persistente, pero hay alternativa | **Arista de fallback** a otro nodo | Si `generar` falla, ir a `crear_ticket` |
 | Un paso falla después de que otros ya tuvieron efectos | **Compensación** (saga) | Ver §4.3 |
 
@@ -339,7 +339,7 @@ Dos sutilezas que el paper ya señalaba: la compensación **no es un rollback** 
 
 ### 5.1 Por qué
 
-OWASP [13] llama **agencia excesiva** al riesgo de que un sistema basado en LLM ejecute acciones dañinas, y lo atribuye a tres causas: **funcionalidad excesiva** (herramientas que el sistema no necesita), **permisos excesivos** (más acceso del necesario) y **autonomía excesiva** (actuar sin verificación en acciones de alto impacto). Las dos primeras se mitigan con mínimo privilegio (Clase 9); la tercera, con control humano. La especificación de MCP lo pide explícitamente: debería haber siempre un humano capaz de denegar la invocación de herramientas [16]. Mitchell et al. [12] dan el argumento de fondo: los riesgos para las personas crecen con la autonomía que se le cede al sistema.
+OWASP [13] llama **agencia excesiva** al riesgo de que un sistema basado en LLM ejecute acciones dañinas, y lo atribuye a tres causas: **funcionalidad excesiva** (herramientas que el sistema no necesita), **permisos excesivos** (más acceso del necesario) y **autonomía excesiva** (actuar sin verificación en acciones de alto impacto). Las dos primeras se mitigan con mínimo privilegio (Clase 7a); la tercera, con control humano. La especificación de MCP lo pide explícitamente: debería haber siempre un humano capaz de denegar la invocación de herramientas [16]. Mitchell et al. [12] dan el argumento de fondo: los riesgos para las personas crecen con la autonomía que se le cede al sistema.
 
 ### 5.2 Dónde poner el control
 
@@ -356,7 +356,7 @@ Feng et al. [11] proponen cinco niveles de autonomía según el rol del usuario 
 
 | Herramienta | Efecto | Rol del usuario [11] | Control |
 |---|---|---|---|
-| `consultar_estado_ticket` | Lectura | Observador | Autorización por dueño (Clase 9) |
+| `consultar_estado_ticket` | Lectura | Observador | Autorización por dueño (Clase 7a) |
 | `crear_ticket` | Escritura interna, reversible, bajo impacto | Observador | Idempotencia; sin aprobación |
 | `escalar_ticket` | Escritura con impacto en personas/procesos | **Aprobador** | `interrupt()` + aprobación explícita |
 
@@ -428,7 +428,7 @@ La documentación lo advierte [1]: **al reanudar, el nodo se ejecuta otra vez de
 | **Rechazar** | No ejecuta; informa y registra el motivo |
 | **Responder** | Devuelve un comentario al modelo para que replantee la propuesta |
 
-Las cuatro deben quedar en el **registro de auditoría** (Clase 9, §10): quién decidió, cuándo, sobre qué propuesta exacta.
+Las cuatro deben quedar en el **registro de auditoría** (Clase 7a, §10): quién decidió, cuándo, sobre qué propuesta exacta.
 
 ---
 
@@ -512,7 +512,7 @@ El cliente descubre las herramientas con `tools/list` y las ejecuta con `tools/c
  "result": {"content": [{"type": "text", "text": "{\"estado\": \"abierto\", ...}"}], "isError": false}}
 ```
 
-Cada herramienta declara un `inputSchema` (JSON Schema, como en la Clase 3) y opcionalmente un `outputSchema` para resultados estructurados. Los errores de ejecución vuelven como resultado con `isError: true`, para que el modelo los lea — el mismo patrón de la Clase 9.
+Cada herramienta declara un `inputSchema` (JSON Schema, como en la Clase 3) y opcionalmente un `outputSchema` para resultados estructurados. Los errores de ejecución vuelven como resultado con `isError: true`, para que el modelo los lea — el mismo patrón de la Clase 7a.
 
 ### 6.5 Anotaciones: pistas, no garantías
 
@@ -520,7 +520,7 @@ Una herramienta puede declarar **anotaciones** sobre su comportamiento: `readOnl
 
 ### 6.6 API directa vs. tool calling vs. MCP
 
-| | API directa | Tool calling (Clase 9) | MCP |
+| | API directa | Tool calling (Clase 7a) | MCP |
 |---|---|---|---|
 | Quién decide llamar | El código | El modelo | El modelo (tools) / la app (resources) / el usuario (prompts) |
 | Dónde vive el schema | En el código | En el request al modelo | En el servidor; el cliente lo descubre |
@@ -535,11 +535,11 @@ MCP **no reemplaza** al tool calling: lo usa. El host sigue pasándole al modelo
 
 ### 6.7 Una crítica desde adentro: el costo de contexto
 
-Anthropic, creador de MCP, publicó una crítica al uso ingenuo del protocolo [23]: cuando un agente se conecta a muchos servidores, **las definiciones de todas las herramientas** se cargan en el contexto antes de empezar, y **los resultados intermedios** de cada llamada pasan por el modelo aunque solo haga falta moverlos de una herramienta a otra. Su propuesta es exponer los servidores como **código** que el agente explora bajo demanda (*progressive disclosure*) y ejecuta en un entorno aislado: en su ejemplo, el consumo baja de 150.000 a 2.000 tokens (98,7% menos). Para el curso, la lección es más simple: **conectar un servidor MCP tiene un costo de contexto**, que se mide como cualquier otro (Clase 8) y se controla filtrando qué herramientas ve el modelo en cada ruta (Clase 9, mínimo privilegio).
+Anthropic, creador de MCP, publicó una crítica al uso ingenuo del protocolo [23]: cuando un agente se conecta a muchos servidores, **las definiciones de todas las herramientas** se cargan en el contexto antes de empezar, y **los resultados intermedios** de cada llamada pasan por el modelo aunque solo haga falta moverlos de una herramienta a otra. Su propuesta es exponer los servidores como **código** que el agente explora bajo demanda (*progressive disclosure*) y ejecuta en un entorno aislado: en su ejemplo, el consumo baja de 150.000 a 2.000 tokens (98,7% menos). Para el curso, la lección es más simple: **conectar un servidor MCP tiene un costo de contexto**, que se mide como cualquier otro (Clase 8) y se controla filtrando qué herramientas ve el modelo en cada ruta (Clase 7a, mínimo privilegio).
 
 ### 6.8 Seguridad en MCP
 
-Con MCP, el agente no solo lee texto no confiable (documentos, como en la Clase 9): también ejecuta **código de terceros** y confía en **descripciones escritas por terceros**. Los ataques característicos:
+Con MCP, el agente no solo lee texto no confiable (documentos, como en la Clase 7a): también ejecuta **código de terceros** y confía en **descripciones escritas por terceros**. Los ataques característicos:
 
 | Ataque | Cómo funciona | Fuente |
 |---|---|---|
@@ -564,7 +564,7 @@ flowchart TD
 Mitigaciones, de la más simple a la más robusta:
 
 1. **Lista de servidores permitidos** y **versiones fijadas**; registrar un hash de las descripciones de herramientas aprobadas y alertar si cambian (contra *rug pull*).
-2. **Mínimo privilegio por ruta** (Clase 9): cada nodo del grafo ve solo las herramientas que necesita.
+2. **Mínimo privilegio por ruta** (Clase 7a): cada nodo del grafo ve solo las herramientas que necesita.
 3. **Separar lectura y escritura**, y aprobación humana para escrituras sensibles (§5) — decidida por la política del host, no por las anotaciones del servidor (§6.5).
 4. **Romper la tríada**: que ningún agente tenga a la vez datos privados, contenido no confiable y salida externa.
 5. **Patrones de diseño** [26]: por ejemplo, *planificar y después ejecutar* (el plan se fija antes de leer contenido no confiable, como en ReWOO [36]), o un *LLM dual* (uno con herramientas que nunca ve contenido no confiable, otro que lo procesa sin herramientas). CaMeL [29] lleva la idea al extremo con seguridad demostrable, al costo de algo de utilidad (77% vs. 84% de tareas resueltas en su evaluación).
@@ -605,7 +605,7 @@ Muchos frameworks venden "multiagente" como el paso natural. La evidencia pide c
 - Cemri et al. [32] analizan más de 1600 trazas de 7 frameworks y encuentran que las ganancias en benchmarks suelen ser mínimas. Identifican **14 modos de falla** en tres categorías: problemas de **diseño del sistema**, **desalineación entre agentes** y **verificación de la tarea**.
 - Anthropic [33] reporta un caso donde sí conviene (investigación abierta, muy paralelizable: +90,2% sobre un solo agente) y su costo: los agentes usan ~4× los tokens de un chat, y los sistemas multiagente ~15×.
 
-La regla es la misma de la Clase 9 llevada un nivel más arriba: **un agente antes que varios, un workflow antes que un agente**, y escalar en complejidad solo con evidencia medida (Clase 8).
+La regla es la misma de la Clase 7a llevada un nivel más arriba: **un agente antes que varios, un workflow antes que un agente**, y escalar en complejidad solo con evidencia medida (Clase 8).
 
 ---
 
@@ -613,7 +613,7 @@ La regla es la misma de la Clase 9 llevada un nivel más arriba: **un agente ant
 
 | Concepto | Dónde aparece en el TP |
 |---|---|
-| Grafo explícito [1] | El workflow de la Clase 9 reescrito en LangGraph (§1.3) |
+| Grafo explícito [1] | El workflow de la Clase 7a reescrito en LangGraph (§1.3) |
 | Checkpointer SQLite [1] | Las conversaciones se pausan y se retoman por `thread_id` |
 | Efectos idempotentes [5] | `crear_ticket` y `escalar_ticket`, porque los nodos pueden re-ejecutarse |
 | Errores como estado + compensación [3] | Si falla un paso del escalamiento, se deshacen los anteriores |
@@ -627,7 +627,7 @@ La regla es la misma de la Clase 9 llevada un nivel más arriba: **un agente ant
 
 ## Preguntas de repaso
 
-1. ¿Qué tres capacidades le faltaban al workflow de la Clase 9 para soportar una aprobación humana que llega horas después? ¿Cuál de ellas resuelve el checkpointer?
+1. ¿Qué tres capacidades le faltaban al workflow de la Clase 7a para soportar una aprobación humana que llega horas después? ¿Cuál de ellas resuelve el checkpointer?
 2. Dos nodos paralelos agregan eventos a la lista `auditoria` del estado. ¿Qué pasa sin un reducer? ¿Qué propiedad debería tener el reducer para que el resultado no dependa del orden?
 3. Un nodo hace `crear_registro()` y después `interrupt()`. El humano aprueba. ¿Cuántos registros hay? ¿Cómo lo corregirías de dos formas distintas?
 4. Entre que el humano aprueba escalar el ticket 12 y que el grafo se reanuda, otro operador lo cierra. ¿Qué debería pasar? ¿Cómo se llama este problema?

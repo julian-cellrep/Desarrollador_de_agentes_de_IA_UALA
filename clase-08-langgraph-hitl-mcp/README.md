@@ -41,9 +41,9 @@ Qué muestra (a propósito distinto del chat de la clase 08c):
 | Interrupt | Pausa en `nodo_aprobar`; reanuda con `Command(resume=…)` |
 | Sidebar `thread_id` | Checkpoints por hilo (`SqliteSaver`) |
 
-Pruebas sugeridas: pregunta de docs → RAG; “¿cómo está el ticket #1?” → consultar; “escalá el ticket #1 porque…” → formulario aprobar / editar / rechazar.
+Pruebas sugeridas: pregunta de docs → RAG; “¿cómo está el ticket #1?” → consultar; después “lo quiero escalar, hace mucho” (el host manda `historial` completo, sin repetir el número) → formulario aprobar / editar / rechazar.
 
-El chat usa un corpus toy por overlap de tokens (sin Chroma) para que el foco sea el grafo, no el índice.
+El chat usa un corpus toy por overlap de tokens (sin Chroma) para que el foco sea el grafo, no el índice. El **historial de chat lo posee el host** (Streamlit) y lo reinyecta en cada `invoke`; el checkpointer del grafo no es la memoria conversacional del LLM.
 
 ## Notebook
 
