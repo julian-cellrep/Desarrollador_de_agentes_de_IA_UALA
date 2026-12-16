@@ -291,6 +291,12 @@ async def _claude_once(
                 "env": _mcp_env(usuario),
             }
         },
+        # "mcp_servers": {
+        #     "soporte": {
+        #         "type": "http",
+        #         "url": "https://127.0.0.1:8765/mcp",
+        #     }
+        # }
         "allowed_tools": ["mcp__soporte__*"],
         "env": _claude_sdk_env(),
     }
